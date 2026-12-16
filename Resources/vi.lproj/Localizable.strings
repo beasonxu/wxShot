@@ -720,9 +720,9 @@
 "wxShortcutDefaultNote" = "Mặc định ⌥A, giống phím chụp của WeChat nên bạn không cần làm quen lại";
 "wxSectionWeChat" = "Khi WeChat đang mở";
 "wxPolicyAuto" = "Tự động: WeChat đảm nhận khi đã đăng nhập";
-"wxPolicyAlways" = "Luôn dùng wxShot";
+"wxPolicyAlways" = "Luôn dùng %@";
 "wxPolicyYield" = "Nhường cho WeChat mỗi khi nó đang chạy";
-"wxPolicyHint" = "Nếu chọn luôn dùng wxShot, hãy đổi phím tắt của một trong hai để tránh bật hai lần chụp cùng lúc";
+"wxPolicyHint" = "Nếu chọn luôn dùng %@, hãy đổi phím tắt của một trong hai để tránh bật hai lần chụp cùng lúc";
 "wxWeChatStatusNotRunning" = "WeChat chưa chạy";
 "wxWeChatStatusLoginScreen" = "WeChat đang mở nhưng chưa đăng nhập";
 "wxWeChatStatusLoggedIn" = "WeChat đã đăng nhập";

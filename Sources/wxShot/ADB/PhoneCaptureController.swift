@@ -95,7 +95,7 @@ final class PhoneCaptureController: NSObject {
             add(label("Show Last Recording in Finder", "在 Finder 显示上次录屏"), #selector(revealRecording), true)
         }
         menu.addItem(.separator())
-        add("\(CaptureBrand.name) · \(L10n.settingsTitle)…", #selector(openSettings), true)
+        add("\(CaptureBrand.settingsTitle)…", #selector(openSettings), true)
         add(L10n.quitApp, #selector(quit), true)
         item.menu = menu
     }

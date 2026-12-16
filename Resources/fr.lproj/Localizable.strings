@@ -720,9 +720,9 @@
 "wxShortcutDefaultNote" = "⌥A par défaut, comme la capture de WeChat : vos habitudes restent les mêmes";
 "wxSectionWeChat" = "Quand WeChat est ouvert";
 "wxPolicyAuto" = "Automatique : WeChat prend le relais une fois connecté";
-"wxPolicyAlways" = "Toujours utiliser wxShot";
+"wxPolicyAlways" = "Toujours utiliser %@";
 "wxPolicyYield" = "Laisser WeChat gérer dès qu'il est lancé";
-"wxPolicyHint" = "Si wxShot capture toujours, changez l'un des raccourcis pour éviter deux captures en même temps";
+"wxPolicyHint" = "Si %@ capture toujours, changez l'un des raccourcis pour éviter deux captures en même temps";
 "wxWeChatStatusNotRunning" = "WeChat n'est pas lancé";
 "wxWeChatStatusLoginScreen" = "WeChat est ouvert mais non connecté";
 "wxWeChatStatusLoggedIn" = "WeChat est connecté";

@@ -103,7 +103,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     // MARK: - Building
 
     private func buildContent() {
-        window?.title = "\(CaptureBrand.name) · \(L10n.settingsTitle)"
+        window?.title = CaptureBrand.settingsTitle
 
         let stack = NSStackView()
         stack.orientation = .vertical

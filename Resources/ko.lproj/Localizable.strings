@@ -720,9 +720,9 @@
 "wxShortcutDefaultNote" = "기본값 ⌥A 는 WeChat 스크린샷과 같아서 손에 익은 그대로 쓸 수 있습니다";
 "wxSectionWeChat" = "WeChat 이 실행 중일 때";
 "wxPolicyAuto" = "자동: WeChat 에 로그인하면 WeChat 이 처리";
-"wxPolicyAlways" = "항상 wxShot 사용";
+"wxPolicyAlways" = "항상 %@ 사용";
 "wxPolicyYield" = "WeChat 이 실행 중이면 항상 WeChat 에 맡기기";
-"wxPolicyHint" = "항상 wxShot 을 쓴다면 두 앱의 단축키를 다르게 바꿔 한 번에 두 개가 뜨지 않게 하세요";
+"wxPolicyHint" = "항상 %@ 을 쓴다면 두 앱의 단축키를 다르게 바꿔 한 번에 두 개가 뜨지 않게 하세요";
 "wxWeChatStatusNotRunning" = "WeChat 이 실행 중이 아닙니다";
 "wxWeChatStatusLoginScreen" = "WeChat 이 열려 있지만 로그인하지 않았습니다";
 "wxWeChatStatusLoggedIn" = "WeChat 에 로그인되어 있습니다";

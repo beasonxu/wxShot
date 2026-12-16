@@ -720,9 +720,9 @@
 "wxShortcutDefaultNote" = "默认 ⌥A，与微信截图习惯一致，无需重新适应";
 "wxSectionWeChat" = "微信打开时";
 "wxPolicyAuto" = "自动：微信登录后交给微信，未登录时用 wxShot";
-"wxPolicyAlways" = "始终使用 wxShot 截图";
+"wxPolicyAlways" = "始终使用 %@ 截图";
 "wxPolicyYield" = "微信运行时一律交给微信";
-"wxPolicyHint" = "若选择始终使用 wxShot，请把微信或 wxShot 的快捷键改成不同的，避免一次按键弹出两个截图";
+"wxPolicyHint" = "若选择始终使用 %@，请把微信或本应用的快捷键改成不同的，避免一次按键弹出两个截图";
 "wxWeChatStatusNotRunning" = "微信未运行";
 "wxWeChatStatusLoginScreen" = "微信已打开但未登录";
 "wxWeChatStatusLoggedIn" = "微信已登录";

@@ -2,7 +2,7 @@
 
 支持 Mac 截图编辑、滚动截图和文字提取，也可通过 ADB 给 Android 手机截图和录屏。
 
-**[下载 0.2.8 预览版 DMG](https://github.com/beasonxu/wxShot/releases/tag/beason-capture-v0.2.8)** · [官网](https://capture.beasonapps.com/) · [中文官网](https://capture.beasonapps.com/zh/)
+**[下载 0.2.9 预览版 DMG](https://github.com/beasonxu/wxShot/releases/tag/beason-capture-v0.2.9)** · [官网](https://capture.beasonapps.com/) · [中文官网](https://capture.beasonapps.com/zh/)
 
 适用于 macOS 14 及以上（Apple 芯片和 Intel）。安装前先退出旧版，再将 Beason Capture 拖入「应用程序」。此预览版未获 Apple 公证，macOS 可能提示或拦截。
 

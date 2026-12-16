@@ -720,9 +720,9 @@
 "wxShortcutDefaultNote" = "The default ⌥A is the same as WeChat's screenshot shortcut, so your habits carry over";
 "wxSectionWeChat" = "When WeChat is open";
 "wxPolicyAuto" = "Automatic: WeChat takes over once it is signed in";
-"wxPolicyAlways" = "Always use wxShot";
+"wxPolicyAlways" = "Always use %@";
 "wxPolicyYield" = "Let WeChat handle it whenever it is running";
-"wxPolicyHint" = "If both apps use the same shortcut and wxShot is set to always capture, change one of them to avoid two screenshots at once";
+"wxPolicyHint" = "If both apps use the same shortcut and %@ is set to always capture, change one of them to avoid two screenshots at once";
 "wxWeChatStatusNotRunning" = "WeChat is not running";
 "wxWeChatStatusLoginScreen" = "WeChat is open but not signed in";
 "wxWeChatStatusLoggedIn" = "WeChat is signed in";

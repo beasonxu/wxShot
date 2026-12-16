@@ -9,9 +9,9 @@ extension L10n {
     static var wxShortcutDefaultNote: String { w("wxShortcutDefaultNote") }
     static var wxSectionWeChat: String { w("wxSectionWeChat") }
     static var wxPolicyAuto: String { w("wxPolicyAuto") }
-    static var wxPolicyAlways: String { w("wxPolicyAlways") }
+    static var wxPolicyAlways: String { String(format: w("wxPolicyAlways"), CaptureBrand.name) }
     static var wxPolicyYield: String { w("wxPolicyYield") }
-    static var wxPolicyHint: String { w("wxPolicyHint") }
+    static var wxPolicyHint: String { String(format: w("wxPolicyHint"), CaptureBrand.name) }
     static var wxWeChatStatusNotRunning: String { w("wxWeChatStatusNotRunning") }
     static var wxWeChatStatusLoginScreen: String { w("wxWeChatStatusLoginScreen") }
     static var wxWeChatStatusLoggedIn: String { w("wxWeChatStatusLoggedIn") }

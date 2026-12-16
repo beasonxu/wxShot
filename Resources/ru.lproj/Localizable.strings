@@ -720,9 +720,9 @@
 "wxShortcutDefaultNote" = "По умолчанию ⌥A, как в скриншоте WeChat — привычки сохраняются";
 "wxSectionWeChat" = "Когда открыт WeChat";
 "wxPolicyAuto" = "Авто: после входа в WeChat снимает он";
-"wxPolicyAlways" = "Всегда использовать wxShot";
+"wxPolicyAlways" = "Всегда использовать %@";
 "wxPolicyYield" = "Пока запущен WeChat, снимает он";
-"wxPolicyHint" = "Если выбрано «всегда wxShot», измените сочетание в одном из приложений, чтобы не открывались два скриншота";
+"wxPolicyHint" = "Если выбрано «всегда %@», измените сочетание в одном из приложений, чтобы не открывались два скриншота";
 "wxWeChatStatusNotRunning" = "WeChat не запущен";
 "wxWeChatStatusLoginScreen" = "WeChat открыт, но вход не выполнен";
 "wxWeChatStatusLoggedIn" = "В WeChat выполнен вход";

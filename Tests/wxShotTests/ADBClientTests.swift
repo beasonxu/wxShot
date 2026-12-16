@@ -6,6 +6,15 @@ import AVFoundation
 
 final class ADBClientTests: XCTestCase {
     @MainActor
+    func testSettingsUseTheCurrentProductName() {
+        _ = NSApplication.shared
+        let title = SettingsWindowController.shared.window?.title
+        XCTAssertEqual(title, "\(CaptureBrand.name) · \(L10n.settings)")
+        XCTAssertTrue(L10n.wxPolicyAlways.contains(CaptureBrand.name))
+        XCTAssertFalse(L10n.wxPolicyHint.localizedCaseInsensitiveContains("wxShot"))
+    }
+
+    @MainActor
     func testCameraStatusMenuContainsBothAndroidActions() {
         _ = NSApplication.shared
         let camera = StatusBarController(onTakeScreenshot: {}, onTakeFullScreenScreenshot: {}, onOpenSettings: {})
