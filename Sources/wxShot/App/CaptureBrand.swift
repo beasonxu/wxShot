@@ -2,7 +2,7 @@ import Foundation
 
 enum CaptureBrand {
     static let name = "Beason Capture"
-    static let website = URL(string: "https://beason-capture.xinghushu.chatgpt.site/")!
+    static let website = URL(string: "https://capture.beasonapps.com/")!
     static let chineseWebsite = website.appendingPathComponent("zh", isDirectory: true)
     static var preferredWebsite: URL {
         let language = L10n.lang

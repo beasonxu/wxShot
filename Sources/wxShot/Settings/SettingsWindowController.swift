@@ -28,6 +28,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     @objc private func takeAndroidScreenshot() { onAndroidScreenshot?() }
     @objc private func toggleAndroidRecording() { onAndroidRecording?() }
 
+    private var preSettingsActivationPolicy: NSApplication.ActivationPolicy?
     private weak var settingsScrollView: NSScrollView?
     private let recorder = ShortcutRecorderView()
     private let shortcutSettings = ShortcutSettingsView()
@@ -70,6 +71,12 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     func showAsSettings() {
+        // An LSUIElement app can only show its native menu while temporarily regular.
+        // Restore its background behavior when Settings is closed.
+        if preSettingsActivationPolicy == nil, NSApp.activationPolicy() != .regular {
+            let original = NSApp.activationPolicy()
+            if NSApp.setActivationPolicy(.regular) { preSettingsActivationPolicy = original }
+        }
         refreshAll()
         window?.center()
         scrollToTop()
@@ -84,6 +91,10 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
+        if let original = preSettingsActivationPolicy {
+            preSettingsActivationPolicy = nil
+            NSApp.setActivationPolicy(original)
+        }
         recorder.cancelRecording()
         refreshTimer?.invalidate()
         refreshTimer = nil
