@@ -5,6 +5,12 @@ import Darwin
 // text controls still rely on it for common key equivalents like Cmd+A/C/V/X.
 private func installMinimalEditMenu(on app: NSApplication) {
     let mainMenu = NSMenu()
+    let appItem = NSMenuItem(title: "wxShot ADB", action: nil, keyEquivalent: "")
+    let appMenu = NSMenu(title: "wxShot ADB")
+    let quit = appMenu.addItem(withTitle: L10n.quitApp, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    quit.target = app
+    appItem.submenu = appMenu
+    mainMenu.addItem(appItem)
 
     let editMenuItem = NSMenuItem(title: "Edit", action: nil, keyEquivalent: "")
     let editMenu = NSMenu(title: "Edit")

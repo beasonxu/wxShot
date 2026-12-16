@@ -7,6 +7,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
 
     var onMenuBarToggle: ((Bool) -> Void)?
 
+    private weak var settingsScrollView: NSScrollView?
     private let recorder = ShortcutRecorderView()
     private let shortcutSettings = ShortcutSettingsView()
     private let weChatStatusLabel = NSTextField(labelWithString: "")
@@ -77,8 +78,6 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         stack.alignment = .leading
         stack.spacing = 10
         stack.edgeInsets = NSEdgeInsets(top: 20, left: 24, bottom: 20, right: 24)
-
-        stack.addArrangedSubview(header())
 
         stack.addArrangedSubview(sectionTitle(L10n.wxSectionShortcut))
         stack.addArrangedSubview(recorder)
@@ -157,14 +156,32 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         scroll.hasVerticalScroller = true
         scroll.drawsBackground = false
         scroll.documentView = stack
-        window?.contentView = scroll
-        window?.setContentSize(NSSize(width: 520, height: min(fitting.height, 680)))
+        settingsScrollView = scroll
+
+        // Keep Quit visible while the rest of Settings scrolls.
+        let root = NSView()
+        let toolbar = header()
+        toolbar.translatesAutoresizingMaskIntoConstraints = false
+        scroll.translatesAutoresizingMaskIntoConstraints = false
+        root.addSubview(toolbar)
+        root.addSubview(scroll)
+        NSLayoutConstraint.activate([
+            toolbar.topAnchor.constraint(equalTo: root.topAnchor, constant: 16),
+            toolbar.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 24),
+            toolbar.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -24),
+            scroll.topAnchor.constraint(equalTo: toolbar.bottomAnchor),
+            scroll.leadingAnchor.constraint(equalTo: root.leadingAnchor),
+            scroll.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            scroll.bottomAnchor.constraint(equalTo: root.bottomAnchor)
+        ])
+        window?.contentView = root
+        window?.setContentSize(NSSize(width: 520, height: min(fitting.height + 43, 680)))
         scrollToTop()
     }
 
     /// The stack is not flipped, so a fresh NSScrollView shows its bottom. Open at the top.
     private func scrollToTop() {
-        guard let scroll = window?.contentView as? NSScrollView,
+        guard let scroll = settingsScrollView,
               let document = scroll.documentView else { return }
         let y = max(0, document.frame.height - scroll.contentView.bounds.height)
         scroll.contentView.scroll(to: NSPoint(x: 0, y: y))
@@ -177,8 +194,17 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         let versionLabel = NSTextField(labelWithString: "v\(version)")
         versionLabel.textColor = .secondaryLabelColor
-        let row = NSStackView(views: [name, versionLabel])
-        row.alignment = .firstBaseline
+        let quitButton = NSButton(title: L10n.quitApp, target: NSApp, action: #selector(NSApplication.terminate(_:)))
+        quitButton.identifier = NSUserInterfaceItemIdentifier("settings.quit")
+        quitButton.bezelStyle = .rounded
+        let spacer = NSView()
+        spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        for control in [name, versionLabel, quitButton] {
+            control.setContentHuggingPriority(.defaultHigh, for: .horizontal)
+            control.setContentCompressionResistancePriority(.required, for: .horizontal)
+        }
+        let row = NSStackView(views: [name, versionLabel, spacer, quitButton])
+        row.alignment = .centerY
         row.spacing = 8
         return row
     }

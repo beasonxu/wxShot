@@ -139,6 +139,22 @@ final class ADBClientTests: XCTestCase {
         XCTAssertEqual(secondStarts, 1)
     }
 
+    @MainActor
+    func testSettingsQuitButtonIsOutsideScrollViewAndUsesNormalTermination() throws {
+        _ = NSApplication.shared
+        let root = try XCTUnwrap(SettingsWindowController.shared.window?.contentView)
+        root.layoutSubtreeIfNeeded()
+        let toolbar = try XCTUnwrap(root.subviews.compactMap { $0 as? NSStackView }.first)
+        let quit = try XCTUnwrap(toolbar.arrangedSubviews.compactMap { $0 as? NSButton }.first {
+            $0.identifier?.rawValue == "settings.quit"
+        })
+        XCTAssertEqual(quit.action, #selector(NSApplication.terminate(_:)))
+        XCTAssertTrue(quit.target === NSApp)
+        XCTAssertEqual(quit.title, L10n.quitApp)
+        XCTAssertTrue(root.subviews.contains { $0 is NSScrollView })
+        XCTAssertGreaterThan(quit.frame.midX, toolbar.bounds.midX)
+    }
+
     func testAndroidEmulatorScreenshotAndRecording() async throws {
         guard let serial = ProcessInfo.processInfo.environment["WXSHOT_ADB_TEST_DEVICE"],
               serial.hasPrefix("emulator-") else { throw XCTSkip("Opt in with an emulator serial") }
