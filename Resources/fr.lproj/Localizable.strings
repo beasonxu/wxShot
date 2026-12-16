@@ -785,3 +785,8 @@
 "wxUpdateTitle" = "wxShot %@ est disponible";
 "wxUpdateBody" = "wxShot se ferme pendant le téléchargement. Rouvrez-le après l'installation.";
 "wxUpdateButton" = "Mettre à jour";
+
+"phone_screenshot_shortcut" = "Capture Android";
+"phone_recording_shortcut" = "Enregistrer l’écran Android";
+"phone_choose_device" = "Choisir un appareil Android";
+"phone_cancel" = "Annuler";

@@ -785,3 +785,8 @@
 "wxUpdateTitle" = "发现新版本 %@";
 "wxUpdateBody" = "wxShot 会退出并下载新版，装好后重新打开。";
 "wxUpdateButton" = "更新";
+
+"phone_screenshot_shortcut" = "Android 手机截图";
+"phone_recording_shortcut" = "录制 Android 屏幕";
+"phone_choose_device" = "选择 Android 设备";
+"phone_cancel" = "取消";

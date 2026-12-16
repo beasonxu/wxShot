@@ -18,6 +18,9 @@ final class PhoneCaptureController: NSObject {
         self.onScreenshot = onScreenshot
         self.onSettings = onSettings
         super.init()
+        for event in [Notification.Name.hotkeyDidChange, .languageDidChange] {
+            NotificationCenter.default.addObserver(self, selector: #selector(updateMenu), name: event, object: nil)
+        }
         updateMenu()
     }
 
@@ -40,22 +43,25 @@ final class PhoneCaptureController: NSObject {
         if let lastRecording { NSWorkspace.shared.activateFileViewerSelecting([lastRecording]) }
     }
 
-    private func updateMenu() {
+    @objc private func updateMenu() {
         let symbol = hasActiveRecording ? "record.circle.fill" : "iphone"
         item.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Android ADB")
         item.button?.contentTintColor = hasActiveRecording ? .systemRed : nil
         let menu = NSMenu()
         menu.autoenablesItems = false
-        func add(_ title: String, _ selector: Selector, _ enabled: Bool, key: String = "") {
-            let entry = menu.addItem(withTitle: title, action: selector, keyEquivalent: key)
+        func add(_ title: String, _ selector: Selector, _ enabled: Bool, shortcut: PhoneShortcut? = nil) {
+            let entry = menu.addItem(withTitle: title, action: selector, keyEquivalent: "")
             entry.target = self
             entry.isEnabled = enabled
-            if !key.isEmpty { entry.keyEquivalentModifierMask = [.control, .option, .command] }
+            if let shortcut {
+                let (kc, mods) = shortcut.current()
+                HotkeyManager.apply(keyCode: kc, modifiers: mods, to: entry)
+            }
         }
-        add(label("Android Screenshot", "Android 手机截图"), #selector(capture), phase == .idle, key: "s")
+        add(PhoneShortcut.screenshot.title, #selector(capture), phase == .idle, shortcut: .screenshot)
         let title = phase == .recording ? label("Stop Android Recording", "停止 Android 录屏")
-            : label("Record Android Screen", "录制 Android 屏幕")
-        add(title, #selector(toggleRecording), phase == .idle || phase == .recording, key: "r")
+            : PhoneShortcut.recording.title
+        add(title, #selector(toggleRecording), phase == .idle || phase == .recording, shortcut: .recording)
         if let _ = lastRecording {
             add(label("Show Last Recording in Finder", "在 Finder 显示上次录屏"), #selector(revealRecording), true)
         }
@@ -78,7 +84,7 @@ final class PhoneCaptureController: NSObject {
                 switch result {
                 case .failure(let error): self.finish(error)
                 case .success(let (adb, devices)):
-                    guard let device = self.choose(devices) else { self.phase = .idle; return }
+                    guard let device = self.choose(devices, action: action) else { self.phase = .idle; return }
                     switch action {
                     case .snapshot: self.takeSnapshot(adb, device)
                     case .record: self.record(adb, device)
@@ -88,17 +94,24 @@ final class PhoneCaptureController: NSObject {
         }
     }
 
-    private func choose(_ devices: [ADBDevice]) -> ADBDevice? {
-        if devices.count <= 1 { return devices.first }
+    private func choose(_ devices: [ADBDevice], action: Action) -> ADBDevice? {
+        guard !devices.isEmpty else { return nil }
+        let (alert, picker) = Self.devicePicker(devices, shortcut: action == .snapshot ? .screenshot : .recording)
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn,
+              devices.indices.contains(picker.indexOfSelectedItem) else { return nil }
+        return devices[picker.indexOfSelectedItem]
+    }
+
+    static func devicePicker(_ devices: [ADBDevice], shortcut: PhoneShortcut) -> (NSAlert, NSPopUpButton) {
         let alert = NSAlert()
-        alert.messageText = label("Choose an Android device", "选择 Android 设备")
-        let picker = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 280, height: 26))
+        alert.messageText = PhoneShortcut.string("phone_choose_device")
+        let picker = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 320, height: 26))
         picker.addItems(withTitles: devices.map(\.label))
         alert.accessoryView = picker
-        alert.addButton(withTitle: label("Continue", "继续"))
-        alert.addButton(withTitle: label("Cancel", "取消"))
-        NSApp.activate(ignoringOtherApps: true)
-        return alert.runModal() == .alertFirstButtonReturn ? devices[picker.indexOfSelectedItem] : nil
+        alert.addButton(withTitle: shortcut.title)
+        alert.addButton(withTitle: PhoneShortcut.string("phone_cancel"))
+        return (alert, picker)
     }
 
     private func takeSnapshot(_ adb: ADBClient, _ device: ADBDevice) {
@@ -126,7 +139,8 @@ final class PhoneCaptureController: NSObject {
             }
             active = (adb, recording, process)
             phase = .recording
-            ToastWindow.show(message: label("Android recording · ⌃⌥⌘R to stop · 3 min max", "Android 正在录屏 · ⌃⌥⌘R 停止 · 最长 3 分钟"))
+            let key = PhoneShortcut.recording.display
+            ToastWindow.show(message: label("Android recording · \(key) to stop · 3 min max", "Android 正在录屏 · \(key) 停止 · 最长 3 分钟"))
         } catch { finish(error) }
     }
 
@@ -153,10 +167,12 @@ final class PhoneCaptureController: NSObject {
         guard let (adb, recording, _) = active, recording.id == id else { return }
         active = nil
         phase = .saving
-        queue.async { [weak self] in
+        Task.detached { [weak self] in
             let folder = FileManager.default.homeDirectoryForCurrentUser
                 .appendingPathComponent("Movies/wxShot ADB", isDirectory: true)
-            let result = Result { try adb.save(recording, in: folder) }
+            let result: Result<URL, Error>
+            do { result = .success(try await adb.save(recording, in: folder)) }
+            catch { result = .failure(error) }
             switch result {
             case .success: adb.cleanup(recording, keepVideo: false)
             case .failure: adb.cleanup(recording, keepVideo: true)

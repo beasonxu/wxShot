@@ -785,3 +785,8 @@
 "wxUpdateTitle" = "Đã có bản %@";
 "wxUpdateBody" = "wxShot sẽ thoát và tải bản mới. Cài xong hãy mở lại.";
 "wxUpdateButton" = "Cập nhật";
+
+"phone_screenshot_shortcut" = "Chụp màn hình Android";
+"phone_recording_shortcut" = "Quay màn hình Android";
+"phone_choose_device" = "Chọn thiết bị Android";
+"phone_cancel" = "Hủy";

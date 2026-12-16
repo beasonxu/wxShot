@@ -785,3 +785,8 @@
 "wxUpdateTitle" = "Доступна версия %@";
 "wxUpdateBody" = "wxShot закроется и скачает обновление. После установки откройте его снова.";
 "wxUpdateButton" = "Обновить";
+
+"phone_screenshot_shortcut" = "Снимок экрана Android";
+"phone_recording_shortcut" = "Запись экрана Android";
+"phone_choose_device" = "Выберите устройство Android";
+"phone_cancel" = "Отмена";

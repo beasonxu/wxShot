@@ -15,16 +15,17 @@ final class HotkeyManager {
     private var fullScreenScreenshotCallback: (() -> Void)?
     private var phoneHotkeys: [EventHotKeyRef] = []
     private var phoneCallbacks: [UInt32: () -> Void] = [:]
-    private static let phoneModifiers = UInt32(controlKey | optionKey | cmdKey)
 
     @discardableResult
     func registerPhone(screenshot: @escaping () -> Void, record: @escaping () -> Void) -> Bool {
         unregisterPhone()
         installEventHandlerIfNeeded()
-        for (id, key, callback) in [(UInt32(21), kVK_ANSI_S, screenshot), (UInt32(22), kVK_ANSI_R, record)] {
+        for (id, shortcut, callback) in [(UInt32(21), PhoneShortcut.screenshot, screenshot),
+                                          (UInt32(22), PhoneShortcut.recording, record)] {
+            let (key, modifiers) = shortcut.current()
             var ref: EventHotKeyRef?
             let hotkeyID = EventHotKeyID(signature: Self.regularHotKeySignature, id: id)
-            if RegisterEventHotKey(UInt32(key), Self.phoneModifiers, hotkeyID,
+            if RegisterEventHotKey(key, modifiers, hotkeyID,
                                    GetApplicationEventTarget(), 0, &ref) == noErr, let ref {
                 phoneHotkeys.append(ref)
                 phoneCallbacks[id] = callback
@@ -277,12 +278,13 @@ final class HotkeyManager {
     // MARK: - Conflict detection
 
     /// A user-configurable hotkey slot in Settings.
-    enum HotkeySlot {
+    enum HotkeySlot: Equatable {
         case screenshot
         case quickPin
         case fullScreenScreenshot
         case clipboard
         case fileSave
+        case phone(PhoneShortcut)
     }
 
     /// Returns a localized message describing the existing binding a candidate
@@ -290,8 +292,15 @@ final class HotkeyManager {
     func hotkeyConflictMessage(forKeyCode keyCode: UInt32,
                                modifiers: UInt32,
                                assigningTo slot: HotkeySlot? = nil) -> String? {
-        if modifiers == Self.phoneModifiers && [UInt32(kVK_ANSI_S), UInt32(kVK_ANSI_R)].contains(keyCode) {
-            return "This shortcut is reserved for Android capture."
+        for phone in PhoneShortcut.allCases where slot != .phone(phone) {
+            let (kc, m) = phone.current()
+            if kc == keyCode, m == modifiers { return L10n.editorShortcutConflict(phone.title) }
+        }
+        if case .phone = slot {
+            let candidate = EditorShortcutBinding(keyCode: keyCode, modifiers: modifiers)
+            if let action = EditorShortcutAction.allCases.first(where: {
+                EditorShortcutRegistry.binding(for: $0)?.conflicts(with: candidate) == true
+            }) { return L10n.editorShortcutConflict(action.localizedTitle) }
         }
         if slot != .screenshot, let (kc, m) = currentHotkey(), kc == keyCode, m == modifiers {
             return L10n.shortcutConflictScreenshot
@@ -431,7 +440,7 @@ final class HotkeyManager {
         apply(keyCode: kc, modifiers: mods, to: item)
     }
 
-    private static func apply(keyCode kc: UInt32, modifiers mods: UInt32, to item: NSMenuItem) {
+    static func apply(keyCode kc: UInt32, modifiers mods: UInt32, to item: NSMenuItem) {
         var flags: NSEvent.ModifierFlags = []
         if mods & UInt32(cmdKey) != 0     { flags.insert(.command) }
         if mods & UInt32(shiftKey) != 0   { flags.insert(.shift) }

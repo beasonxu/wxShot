@@ -785,3 +785,8 @@
 "wxUpdateTitle" = "wxShot %@ is available";
 "wxUpdateBody" = "wxShot quits while the update downloads. Open it again after installing.";
 "wxUpdateButton" = "Update";
+
+"phone_screenshot_shortcut" = "Android Screenshot";
+"phone_recording_shortcut" = "Record Android Screen";
+"phone_choose_device" = "Choose an Android device";
+"phone_cancel" = "Cancel";

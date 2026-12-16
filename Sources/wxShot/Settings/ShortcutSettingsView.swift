@@ -40,7 +40,10 @@ final class ShortcutSettingsView: NSStackView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     private var specs: [ShortcutRowSpec] {
-        var result: [ShortcutRowSpec] = [
+        var result: [ShortcutRowSpec] = PhoneShortcut.allCases.map {
+            ShortcutRowSpec(title: $0.title, storage: .global(.phone($0)), allowsBareKey: false)
+        }
+        result += [
             ShortcutRowSpec(title: L10n.fullScreenScreenshotShortcutHeader,
                             storage: .global(.fullScreenScreenshot),
                             allowsBareKey: false),
@@ -274,6 +277,13 @@ private final class ShortcutRowView: NSStackView {
 
     @objc private func restoreClicked() {
         finishRecording()
+        if case .global(.phone(let shortcut)) = spec.storage {
+            let binding = shortcut.defaultBinding
+            if let conflict = conflictMessage(keyCode: binding.keyCode, modifiers: binding.modifiers) {
+                alert(L10n.shortcutConflictTitle, conflict)
+                return
+            }
+        }
         switch spec.storage {
         case .global(let slot):
             ShortcutStore.clear(slot)
@@ -303,6 +313,7 @@ private enum ShortcutStore {
         case .fullScreenScreenshot: return HotkeyManager.shared.currentFullScreenScreenshotHotkey()
         case .clipboard: return HotkeyManager.shared.currentClipboardHotkey()
         case .fileSave: return HotkeyManager.shared.currentFileSaveHotkey()
+        case .phone(let shortcut): return shortcut.current()
         }
     }
 
@@ -313,6 +324,7 @@ private enum ShortcutStore {
         case .fullScreenScreenshot: return Defaults.hasCustomFullScreenScreenshotHotkey
         case .clipboard: return Defaults.hasCustomClipboardHotkey
         case .fileSave: return Defaults.hasCustomFileSaveHotkey
+        case .phone(let shortcut): return shortcut.hasCustom()
         }
     }
 
@@ -333,6 +345,7 @@ private enum ShortcutStore {
         case .fileSave:
             Defaults.fileSaveHotkeyKeyCode = Int(keyCode)
             Defaults.fileSaveHotkeyModifiers = Int(modifiers)
+        case .phone(let shortcut): shortcut.store(keyCode, modifiers)
         }
         NotificationCenter.default.post(name: .hotkeyDidChange, object: nil)
     }
@@ -344,6 +357,7 @@ private enum ShortcutStore {
         case .fullScreenScreenshot: Defaults.clearFullScreenScreenshotHotkey()
         case .clipboard: Defaults.clearClipboardHotkey()
         case .fileSave: Defaults.clearFileSaveHotkey()
+        case .phone(let shortcut): shortcut.clear()
         }
         NotificationCenter.default.post(name: .hotkeyDidChange, object: nil)
     }

@@ -785,3 +785,8 @@
 "wxUpdateTitle" = "新しいバージョン %@";
 "wxUpdateBody" = "wxShot を終了してダウンロードします。インストール後にもう一度開いてください。";
 "wxUpdateButton" = "アップデート";
+
+"phone_screenshot_shortcut" = "Android のスクリーンショット";
+"phone_recording_shortcut" = "Android の画面を録画";
+"phone_choose_device" = "Android デバイスを選択";
+"phone_cancel" = "キャンセル";

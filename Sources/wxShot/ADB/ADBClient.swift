@@ -1,5 +1,6 @@
 import Foundation
 import Darwin
+import AVFoundation
 
 struct ADBDevice: Equatable {
     let serial: String
@@ -83,19 +84,25 @@ struct ADBClient {
         _ = try run(["-s", recording.device.serial, "shell", "-T", stopCommand], timeout: 5)
     }
 
-    func save(_ recording: Recording, in folder: URL) throws -> URL {
+    func save(_ recording: Recording, in folder: URL) async throws -> URL {
         let fm = FileManager.default
         try fm.createDirectory(at: folder, withIntermediateDirectories: true)
         let date = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
         let name = "Android-\(date)-\(recording.id.prefix(8)).mp4"
         let output = folder.appendingPathComponent(name)
-        let partial = folder.appendingPathComponent(".\(name).partial")
+        let partial = folder.appendingPathComponent(".partial-\(name)")
         defer { try? fm.removeItem(at: partial) }
         _ = try run(["-s", recording.device.serial, "pull", recording.remote, partial.path], timeout: 90)
         let handle = try FileHandle(forReadingFrom: partial)
         defer { try? handle.close() }
         let header = try handle.read(upToCount: 12) ?? Data()
         guard header.count >= 12, header.dropFirst(4).prefix(4) == Data("ftyp".utf8) else {
+            throw ADBFailure.invalidVideo
+        }
+        let video = AVURLAsset(url: partial)
+        let duration = try await video.load(.duration)
+        let tracks = try await video.loadTracks(withMediaType: .video)
+        guard duration.seconds.isFinite, duration.seconds > 0, !tracks.isEmpty else {
             throw ADBFailure.invalidVideo
         }
         try fm.moveItem(at: partial, to: output)
