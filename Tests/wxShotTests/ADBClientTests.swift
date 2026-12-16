@@ -155,6 +155,21 @@ final class ADBClientTests: XCTestCase {
         XCTAssertGreaterThan(quit.frame.midX, toolbar.bounds.midX)
     }
 
+    func testQuitPickerIncludesMenuBarAppsButExcludesSelfAndHelpers() {
+        func eligible(_ path: String, _ id: String, _ policy: NSApplication.ActivationPolicy, _ pid: pid_t = 2) -> Bool {
+            ApplicationQuitPicker.isEligible(path: URL(fileURLWithPath: path), bundleID: id,
+                                             policy: policy, pid: pid, ownPID: 1)
+        }
+        XCTAssertTrue(eligible("/Applications/wxShot.app", "com.ntfstool.wxshot", .accessory))
+        XCTAssertTrue(eligible("/System/Applications/Notes.app", "com.apple.Notes", .regular))
+        XCTAssertFalse(eligible("/Applications/Example.app", "example.app", .regular, 1))
+        XCTAssertFalse(eligible("/Applications/Example.app", "dev.beason.wxshot.adb", .accessory))
+        XCTAssertFalse(eligible("/System/Library/CoreServices/Finder.app", "com.apple.finder", .regular))
+        XCTAssertFalse(eligible("/Applications/Main.app/Contents/Helpers/Shadow.app", "example.helper", .accessory))
+        XCTAssertFalse(eligible("/Applications/Service.app", "example.service", .prohibited))
+        XCTAssertFalse(eligible("/System/Library/CoreServices/Service.app", "com.apple.service", .accessory))
+    }
+
     func testAndroidEmulatorScreenshotAndRecording() async throws {
         guard let serial = ProcessInfo.processInfo.environment["WXSHOT_ADB_TEST_DEVICE"],
               serial.hasPrefix("emulator-") else { throw XCTSkip("Opt in with an emulator serial") }

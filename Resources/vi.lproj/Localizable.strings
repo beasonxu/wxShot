@@ -797,3 +797,14 @@
 "phone_recording_countdown_format" = "Bắt đầu quay Android sau %d…";
 "phone_recording_countdown_cancel" = "Hủy đếm ngược";
 "phone_recording_countdown_cancelled" = "Đã hủy quay màn hình";
+
+"quit_other_button" = "Thoát ứng dụng khác…";
+"quit_other_title" = "Thoát một ứng dụng Mac";
+"quit_other_explanation" = "Chọn ứng dụng để thoát bình thường. Ứng dụng vẫn có thể hỏi lưu thay đổi.";
+"quit_other_placeholder" = "Chọn ứng dụng…";
+"quit_other_action" = "Thoát ứng dụng đã chọn";
+"quit_other_none" = "Không có ứng dụng khác để thoát.";
+"quit_other_unavailable" = "Ứng dụng đã chọn không còn khả dụng.";
+"quit_other_failed" = "Không gửi được yêu cầu thoát.";
+"quit_other_requested" = "Đã yêu cầu thoát. Kiểm tra thông báo lưu của ứng dụng.";
+"quit_other_closed" = "Đã thoát ứng dụng được chọn.";

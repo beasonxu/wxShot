@@ -797,3 +797,14 @@
 "phone_recording_countdown_format" = "Android の録画開始まで %d 秒";
 "phone_recording_countdown_cancel" = "カウントダウンをキャンセル";
 "phone_recording_countdown_cancelled" = "録画をキャンセルしました";
+
+"quit_other_button" = "他のアプリを終了…";
+"quit_other_title" = "Mac アプリを終了";
+"quit_other_explanation" = "通常終了するアプリを選択します。アプリが保存を求めることがあります。";
+"quit_other_placeholder" = "アプリを選択…";
+"quit_other_action" = "選択したアプリを終了";
+"quit_other_none" = "終了できる他のアプリはありません。";
+"quit_other_unavailable" = "選択したアプリは利用できません。";
+"quit_other_failed" = "終了を要求できませんでした。";
+"quit_other_requested" = "終了を要求しました。保存の確認がないか確認してください。";
+"quit_other_closed" = "選択したアプリが終了しました。";

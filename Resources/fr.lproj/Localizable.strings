@@ -797,3 +797,14 @@
 "phone_recording_countdown_format" = "Enregistrement Android dans %d…";
 "phone_recording_countdown_cancel" = "Annuler le compte à rebours";
 "phone_recording_countdown_cancelled" = "Enregistrement annulé";
+
+"quit_other_button" = "Quitter une autre app…";
+"quit_other_title" = "Quitter une app Mac";
+"quit_other_explanation" = "Choisissez une app à quitter normalement. Elle peut demander d’enregistrer les modifications.";
+"quit_other_placeholder" = "Choisir une app…";
+"quit_other_action" = "Quitter cette app";
+"quit_other_none" = "Aucune autre app disponible.";
+"quit_other_unavailable" = "Cette app n’est plus disponible.";
+"quit_other_failed" = "Impossible de demander la fermeture.";
+"quit_other_requested" = "Fermeture demandée. Vérifiez si l’app demande d’enregistrer.";
+"quit_other_closed" = "L’app sélectionnée a quitté.";

@@ -197,16 +197,23 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         let quitButton = NSButton(title: L10n.quitApp, target: NSApp, action: #selector(NSApplication.terminate(_:)))
         quitButton.identifier = NSUserInterfaceItemIdentifier("settings.quit")
         quitButton.bezelStyle = .rounded
+        let otherApps = NSButton(title: Localizer.string("quit_other_button"), target: self,
+                                 action: #selector(openApplicationQuitPicker))
+        otherApps.bezelStyle = .rounded
         let spacer = NSView()
         spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        for control in [name, versionLabel, quitButton] {
+        for control in [name, versionLabel, otherApps, quitButton] {
             control.setContentHuggingPriority(.defaultHigh, for: .horizontal)
             control.setContentCompressionResistancePriority(.required, for: .horizontal)
         }
-        let row = NSStackView(views: [name, versionLabel, spacer, quitButton])
+        let row = NSStackView(views: [name, versionLabel, spacer, otherApps, quitButton])
         row.alignment = .centerY
         row.spacing = 8
         return row
+    }
+
+    @objc private func openApplicationQuitPicker() {
+        ApplicationQuitPicker.show(from: window)
     }
 
     private func footer() -> NSView {

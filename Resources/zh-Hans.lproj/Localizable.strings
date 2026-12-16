@@ -797,3 +797,14 @@
 "phone_recording_countdown_format" = "即将开始 Android 录屏：%d";
 "phone_recording_countdown_cancel" = "取消倒计时";
 "phone_recording_countdown_cancelled" = "已取消录屏";
+
+"quit_other_button" = "退出其他应用…";
+"quit_other_title" = "退出一个 Mac 应用";
+"quit_other_explanation" = "选择一个应用正常退出。应用仍可提示你保存更改。";
+"quit_other_placeholder" = "选择应用…";
+"quit_other_action" = "退出所选应用";
+"quit_other_none" = "没有可退出的其他应用。";
+"quit_other_unavailable" = "所选应用已不在列表中。";
+"quit_other_failed" = "无法向所选应用发送退出请求。";
+"quit_other_requested" = "已请求退出，请留意应用是否提示保存。";
+"quit_other_closed" = "所选应用已退出。";

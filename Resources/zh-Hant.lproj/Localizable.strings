@@ -797,3 +797,14 @@
 "phone_recording_countdown_format" = "即將開始 Android 錄影：%d";
 "phone_recording_countdown_cancel" = "取消倒數";
 "phone_recording_countdown_cancelled" = "已取消錄影";
+
+"quit_other_button" = "結束其他 App…";
+"quit_other_title" = "結束一個 Mac App";
+"quit_other_explanation" = "選擇一個 App 正常結束。App 仍可提示你儲存變更。";
+"quit_other_placeholder" = "選擇 App…";
+"quit_other_action" = "結束所選 App";
+"quit_other_none" = "沒有可結束的其他 App。";
+"quit_other_unavailable" = "所選 App 已不在清單中。";
+"quit_other_failed" = "無法向所選 App 發送結束請求。";
+"quit_other_requested" = "已請求結束，請留意 App 的儲存提示。";
+"quit_other_closed" = "所選 App 已結束。";

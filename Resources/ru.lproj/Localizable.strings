@@ -797,3 +797,14 @@
 "phone_recording_countdown_format" = "Начало записи Android через %d…";
 "phone_recording_countdown_cancel" = "Отменить отсчёт";
 "phone_recording_countdown_cancelled" = "Запись отменена";
+
+"quit_other_button" = "Закрыть другое приложение…";
+"quit_other_title" = "Закрытие приложения Mac";
+"quit_other_explanation" = "Выберите приложение для обычного выхода. Оно может попросить сохранить изменения.";
+"quit_other_placeholder" = "Выбрать приложение…";
+"quit_other_action" = "Закрыть выбранное";
+"quit_other_none" = "Нет других доступных приложений.";
+"quit_other_unavailable" = "Выбранное приложение недоступно.";
+"quit_other_failed" = "Не удалось запросить закрытие.";
+"quit_other_requested" = "Закрытие запрошено. Проверьте запрос на сохранение.";
+"quit_other_closed" = "Выбранное приложение закрыто.";

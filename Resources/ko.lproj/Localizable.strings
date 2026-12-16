@@ -797,3 +797,14 @@
 "phone_recording_countdown_format" = "Android 녹화 시작까지 %d초";
 "phone_recording_countdown_cancel" = "카운트다운 취소";
 "phone_recording_countdown_cancelled" = "녹화를 취소했습니다";
+
+"quit_other_button" = "다른 앱 종료…";
+"quit_other_title" = "Mac 앱 종료";
+"quit_other_explanation" = "정상 종료할 앱을 선택하세요. 앱에서 변경 사항 저장을 요청할 수 있습니다.";
+"quit_other_placeholder" = "앱 선택…";
+"quit_other_action" = "선택한 앱 종료";
+"quit_other_none" = "종료할 다른 앱이 없습니다.";
+"quit_other_unavailable" = "선택한 앱을 사용할 수 없습니다.";
+"quit_other_failed" = "종료를 요청할 수 없습니다.";
+"quit_other_requested" = "종료를 요청했습니다. 저장 확인을 살펴보세요.";
+"quit_other_closed" = "선택한 앱이 종료되었습니다.";

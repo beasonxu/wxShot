@@ -797,3 +797,14 @@
 "phone_recording_countdown_format" = "Starting Android recording in %d…";
 "phone_recording_countdown_cancel" = "Cancel Countdown";
 "phone_recording_countdown_cancelled" = "Recording cancelled";
+
+"quit_other_button" = "Quit Other Apps…";
+"quit_other_title" = "Quit a Mac app";
+"quit_other_explanation" = "Select an app to quit normally. It can still ask you to save changes.";
+"quit_other_placeholder" = "Choose an app…";
+"quit_other_action" = "Quit Selected App";
+"quit_other_none" = "No other apps are available to quit.";
+"quit_other_unavailable" = "The selected app is no longer available.";
+"quit_other_failed" = "The selected app could not be asked to quit.";
+"quit_other_requested" = "Quit requested. Check the app for a save prompt.";
+"quit_other_closed" = "Selected app quit.";
