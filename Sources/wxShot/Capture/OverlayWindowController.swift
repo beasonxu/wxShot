@@ -18,6 +18,7 @@ class OverlayWindowController {
         case pin
         case merge
         case fullScreen
+        case android
     }
 
     enum PostCaptureAction {
@@ -1040,7 +1041,7 @@ class OverlayWindowController {
             hint = L10n.clipboardEditExitHint
         case .pin:
             hint = L10n.pinEditExitHint
-        case .fullScreen:
+        case .fullScreen, .android:
             hint = L10n.fullScreenEditExitHint
         case .merge:
             hint = L10n.mergeEditExitHint

@@ -1,5 +1,5 @@
 #!/bin/bash
-# 构建 wxShot.app（可选通用二进制 / Developer ID 签名 / DMG / 公证）。
+# 构建 wxShot ADB.app（可选通用二进制 / Developer ID 签名 / DMG / 公证）。
 # 用法: scripts/build.sh [--universal] [--sign "Developer ID Application: …"] [--dmg] [--notarize] [--mas]
 # 默认：当前架构、ad-hoc 签名（本机可运行，不能分发）。
 # --mas：构建 Mac App Store 版（沙盒、编译标志 MAS、去掉自更新入口），签名用 "3rd Party Mac Developer Application"，另见 scripts/mas.sh。
@@ -29,7 +29,7 @@ swift build "${BUILD_ARGS[@]}"
 BIN="$(swift build "${BUILD_ARGS[@]}" --show-bin-path)"
 
 OUT="dist"; [ "$MAS" = 1 ] && OUT="dist/mas"
-APP="$OUT/$NAME.app"
+APP="$OUT/wxShot ADB.app"
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/$NAME" "$APP/Contents/MacOS/$NAME"
 cp Sources/wxShot/App/Info.plist "$APP/Contents/Info.plist"
@@ -42,8 +42,7 @@ for b in "$BIN"/*_PermissionFlow.bundle; do [ -d "$b" ] && cp -R "$b" "$APP/Cont
 [ "$FOUND" = 1 ] || { echo "error: 找不到 PermissionFlow 资源包，授权面板会崩溃" >&2; exit 1; }
 
 echo "▶ 图标"
-[ -f dist/AppIcon.icns ] || swift scripts/make_icon.swift "viewfinder" "messages" dist/AppIcon.icns
-cp dist/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+cp Resources/ADBAppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
 echo "▶ 签名 ($SIGN)"
 if [ "$SIGN" = "-" ]; then

@@ -172,7 +172,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private func header() -> NSView {
-        let name = NSTextField(labelWithString: "wxShot")
+        let name = NSTextField(labelWithString: "wxShot ADB")
         name.font = .systemFont(ofSize: 22, weight: .semibold)
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         let versionLabel = NSTextField(labelWithString: "v\(version)")
@@ -189,7 +189,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         links.addArrangedSubview(linkButton(L10n.wxAboutWebsite, "https://ntfstool.com/wxshot/"))
         links.addArrangedSubview(linkButton(L10n.wxAboutSource, "https://github.com/ntfstool/wxShot"))
         links.addArrangedSubview(linkButton("⭐ " + L10n.wxStarOnGitHub, "https://github.com/ntfstool/wxShot"))
-        #if !MAS
+        #if !MAS && !ADB_FORK
         let update = NSButton(title: L10n.checkForUpdatesMenu, target: self, action: #selector(checkForUpdates))
         update.bezelStyle = .rounded
         links.addArrangedSubview(update)
@@ -338,7 +338,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         NSWorkspace.shared.open(url)
     }
 
-    #if !MAS
+    #if !MAS && !ADB_FORK
     @objc private func checkForUpdates() {
         UpdateChecker.shared.check(manual: true) { state in
             StatusBarController.presentManualCheckResult(state)

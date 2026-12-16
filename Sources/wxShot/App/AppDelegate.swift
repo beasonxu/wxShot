@@ -3,16 +3,21 @@ import AppKit
 /// wxShot lives in the background: no Dock icon, no menu bar icon by default. The screenshot shortcut works as soon as
 /// the app is running, and launching the app again opens Settings.
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var phoneCapture: PhoneCaptureController?
     private var statusBarController: StatusBarController?
     private var overlayController: OverlayWindowController? {
         didSet {
-            #if !MAS
+            #if !MAS && !ADB_FORK
             if overlayController == nil { StatusBarController.presentPendingUpdatePromptIfAny() }
             #endif
         }
     }
     private var suspendedEditDraft: OverlayWindowController.SuspendedEditDraft?
     private var pendingReopenSettingsWorkItem: DispatchWorkItem?
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        (phoneCapture?.canQuit() ?? true) ? .terminateNow : .terminateCancel
+    }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
@@ -26,7 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         ImageEditLauncher.clearTempDir()
-        #if !MAS
+        #if !MAS && !ADB_FORK
         StatusBarController.isCaptureActive = { [weak self] in self?.overlayController != nil }
         UpdateChecker.shared.checkAtLaunchIfDue()
         #endif
@@ -51,8 +56,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 WeChatChoicePrompt.showIfNeeded()
             }
         }
+        phoneCapture = PhoneCaptureController(
+            onScreenshot: { [weak self] in self?.openPhoneScreenshot($0) },
+            onSettings: { [weak self] in self?.openSettings() }
+        )
         WeChatMonitor.shared.start()
-        SurvivalReporter.shared.start()
         applyHotkeyState()
 
         #if DEBUG
@@ -97,9 +105,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             hotkeys.unregister()
             hotkeys.unregisterQuickPin()
             hotkeys.unregisterFullScreenScreenshot()
+            hotkeys.unregisterPhone()
             return
         }
 
+        hotkeys.registerPhone(
+            screenshot: { [weak self] in self?.phoneCapture?.capture() },
+            record: { [weak self] in self?.phoneCapture?.toggleRecording() }
+        )
         if WeChatMonitor.shared.shouldOwnShortcut() {
             hotkeys.register { [weak self] context in
                 guard let self else {
@@ -124,6 +137,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             hotkeys.unregisterFullScreenScreenshot()
         }
+    }
+
+    private func openPhoneScreenshot(_ image: NSImage) {
+        guard overlayController == nil, suspendedEditDraft == nil else {
+            ToastWindow.show(message: "Finish the current capture before editing the Android screenshot.")
+            return
+        }
+        let focus = SourceAppFocusRestorer.captureFrontmostApplication()
+        overlayController = ImageEditLauncher.launch(
+            generatedImage: image,
+            source: .android,
+            onRequestFocusReturn: { focus.restore() },
+            onSuspend: { [weak self] draft in self?.handleEditSuspension(draft) },
+            onComplete: { [weak self] result in self?.handleEditCompletion(result) }
+        )
     }
 
     // MARK: - Capture
@@ -153,7 +181,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         startCapture(
             triggerContext: context,
             onFirstFramePresented: fromShortcut ? {
-                #if !MAS
+                #if !MAS && !ADB_FORK
                 UpdateChecker.shared.checkFromScreenshotShortcutIfDue()
                 #endif
             } : nil

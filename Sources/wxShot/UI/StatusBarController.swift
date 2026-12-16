@@ -61,7 +61,7 @@ final class StatusBarController: NSObject {
         settingsItem.image = Self.menuIcon(systemName: "gearshape")
         menu.addItem(settingsItem)
 
-        #if !MAS
+        #if !MAS && !ADB_FORK
         menu.addItem(makeUpdateMenuItem())
         #endif
 

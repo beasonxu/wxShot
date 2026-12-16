@@ -30,6 +30,7 @@ let package = Package(
             ],
             path: "Sources/wxShot",
             exclude: ["App/Info.plist"],
+            swiftSettings: [.define("ADB_FORK")],
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("AVFoundation"),

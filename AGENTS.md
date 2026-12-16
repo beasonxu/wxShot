@@ -16,4 +16,6 @@ vendored PermissionFlow.
 - New user-facing strings go through `scripts/add_strings.py` (8 languages) and `Utilities/L10n+wxShot.swift`.
 - Keep the editor toolbar in `ToolbarLayout.default` aligned with WeChat's (plus a ··· more menu and a settings gear at the far right; icons are hand-drawn in `Editor/ToolbarIcons.swift`); `ToolbarView.groupEnds` draws the separators.
 - Translate uses Apple on-device Translation (macOS 15+, `OCR/TranslationBridge.swift`); share uses the system share sheet.
-- Maintenance budget is tiny: do not add features. Only fix macOS compatibility breaks.
+- This fork adds Android ADB screenshot and recording. Keep upstream behavior otherwise.
+- Fork builds use a different bundle ID and disable upstream update checks and telemetry. Preserve MIT attribution.
+- `scripts/build.sh` produces `dist/wxShot ADB.app`; do not overwrite an installed upstream app.

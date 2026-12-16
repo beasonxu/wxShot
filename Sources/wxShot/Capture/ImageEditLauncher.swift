@@ -98,7 +98,7 @@ enum ImageEditLauncher {
     // MARK: - Helpers
 
     private static func tempDir() -> URL {
-        FileManager.default.temporaryDirectory.appendingPathComponent("wxshot-edit", isDirectory: true)
+        FileManager.default.temporaryDirectory.appendingPathComponent("wxshot-adb-edit", isDirectory: true)
     }
 
     private static func copyToTemp(_ source: URL) -> URL? {

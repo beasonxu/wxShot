@@ -13,6 +13,32 @@ final class HotkeyManager {
     private var callback: ((CaptureTriggerContext) -> Void)?
     private var quickPinCallback: (() -> Void)?
     private var fullScreenScreenshotCallback: (() -> Void)?
+    private var phoneHotkeys: [EventHotKeyRef] = []
+    private var phoneCallbacks: [UInt32: () -> Void] = [:]
+    private static let phoneModifiers = UInt32(controlKey | optionKey | cmdKey)
+
+    @discardableResult
+    func registerPhone(screenshot: @escaping () -> Void, record: @escaping () -> Void) -> Bool {
+        unregisterPhone()
+        installEventHandlerIfNeeded()
+        for (id, key, callback) in [(UInt32(21), kVK_ANSI_S, screenshot), (UInt32(22), kVK_ANSI_R, record)] {
+            var ref: EventHotKeyRef?
+            let hotkeyID = EventHotKeyID(signature: Self.regularHotKeySignature, id: id)
+            if RegisterEventHotKey(UInt32(key), Self.phoneModifiers, hotkeyID,
+                                   GetApplicationEventTarget(), 0, &ref) == noErr, let ref {
+                phoneHotkeys.append(ref)
+                phoneCallbacks[id] = callback
+            }
+        }
+        return phoneCallbacks.count == 2
+    }
+
+    func unregisterPhone() {
+        for ref in phoneHotkeys { UnregisterEventHotKey(ref) }
+        phoneHotkeys.removeAll()
+        phoneCallbacks.removeAll()
+    }
+
     private var eventHandlerRef: EventHandlerRef?
 
     private static let regularHotKeySignature: OSType = OSType(0x4341_5043) // 'CAPC'
@@ -26,6 +52,7 @@ final class HotkeyManager {
         unregister()
         unregisterQuickPin()
         unregisterFullScreenScreenshot()
+        unregisterPhone()
         if let handler = eventHandlerRef {
             RemoveEventHandler(handler)
             eventHandlerRef = nil
@@ -263,6 +290,9 @@ final class HotkeyManager {
     func hotkeyConflictMessage(forKeyCode keyCode: UInt32,
                                modifiers: UInt32,
                                assigningTo slot: HotkeySlot? = nil) -> String? {
+        if modifiers == Self.phoneModifiers && [UInt32(kVK_ANSI_S), UInt32(kVK_ANSI_R)].contains(keyCode) {
+            return "This shortcut is reserved for Android capture."
+        }
         if slot != .screenshot, let (kc, m) = currentHotkey(), kc == keyCode, m == modifiers {
             return L10n.shortcutConflictScreenshot
         }
@@ -310,7 +340,7 @@ final class HotkeyManager {
                     nil,
                     &hkID
                 )
-                guard status == noErr else { return OSStatus(eventNotHandledErr) }
+                guard status == noErr, hkID.signature == HotkeyManager.regularHotKeySignature else { return OSStatus(eventNotHandledErr) }
 
                 if hkID.id == HotkeyManager.regularHotKeyID {
                     guard let callback = mgr.callback else { return noErr }
@@ -333,7 +363,7 @@ final class HotkeyManager {
                 case HotkeyManager.fullScreenScreenshotHotKeyID:
                     callback = mgr.fullScreenScreenshotCallback
                 default:
-                    callback = nil
+                    callback = mgr.phoneCallbacks[hkID.id]
                 }
                 if let callback {
                     MainRunLoopScheduler.perform(callback)

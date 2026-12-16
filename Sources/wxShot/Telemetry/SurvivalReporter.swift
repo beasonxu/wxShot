@@ -19,7 +19,11 @@ final class SurvivalReporter {
     private init() {}
 
     private var isAllowed: Bool {
+        #if ADB_FORK
+        false
+        #else
         Defaults.telemetryEnabled && ProcessInfo.processInfo.environment["WXSHOT_TELEMETRY"] != "0"
+        #endif
     }
 
     func start() {
