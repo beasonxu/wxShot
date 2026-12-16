@@ -793,3 +793,7 @@
 
 "phone_recording_folder" = "Android 録画の保存先を選択";
 "phone_recording_folder_confirm" = "フォルダを選択";
+
+"phone_recording_countdown_format" = "Android の録画開始まで %d 秒";
+"phone_recording_countdown_cancel" = "カウントダウンをキャンセル";
+"phone_recording_countdown_cancelled" = "録画をキャンセルしました";

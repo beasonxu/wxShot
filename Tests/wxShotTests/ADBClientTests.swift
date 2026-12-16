@@ -103,6 +103,42 @@ final class ADBClientTests: XCTestCase {
         XCTAssertEqual(PhoneCaptureController.recordingFolderStart(in: prefs), initial)
     }
 
+    func testRecordingCountdownWaitsForThreeTicksAndStartsOnce() {
+        var queue: [() -> Void] = []
+        var counts: [Int] = []
+        var ready = 0
+        let countdown = RecordingCountdown(scheduleTick: { queue.append($0) })
+        countdown.start(show: { counts.append($0) }, ready: { ready += 1 })
+        XCTAssertEqual(counts, [3])
+        for expected in [2, 1] {
+            let tick = queue.removeFirst()
+            tick()
+            XCTAssertEqual(counts.last, expected)
+            XCTAssertEqual(ready, 0)
+        }
+        let tick = queue.removeFirst()
+        tick()
+        tick() // A stale tick cannot start twice.
+        XCTAssertEqual(counts, [3, 2, 1])
+        XCTAssertEqual(ready, 1)
+    }
+
+    func testCanceledCountdownDoesNotRecordWhenRestarted() {
+        var queue: [() -> Void] = []
+        var firstStarts = 0
+        var secondStarts = 0
+        let countdown = RecordingCountdown(scheduleTick: { queue.append($0) })
+        countdown.start(show: { _ in }, ready: { firstStarts += 1 })
+        countdown.cancel()
+        countdown.start(show: { _ in }, ready: { secondStarts += 1 })
+        while !queue.isEmpty {
+            let tick = queue.removeFirst()
+            tick()
+        }
+        XCTAssertEqual(firstStarts, 0)
+        XCTAssertEqual(secondStarts, 1)
+    }
+
     func testAndroidEmulatorScreenshotAndRecording() async throws {
         guard let serial = ProcessInfo.processInfo.environment["WXSHOT_ADB_TEST_DEVICE"],
               serial.hasPrefix("emulator-") else { throw XCTSkip("Opt in with an emulator serial") }

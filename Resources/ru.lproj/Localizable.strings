@@ -793,3 +793,7 @@
 
 "phone_recording_folder" = "Выберите папку для записи Android";
 "phone_recording_folder_confirm" = "Выбрать папку";
+
+"phone_recording_countdown_format" = "Начало записи Android через %d…";
+"phone_recording_countdown_cancel" = "Отменить отсчёт";
+"phone_recording_countdown_cancelled" = "Запись отменена";

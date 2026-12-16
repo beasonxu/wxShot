@@ -793,3 +793,7 @@
 
 "phone_recording_folder" = "Android 녹화 저장 위치 선택";
 "phone_recording_folder_confirm" = "폴더 선택";
+
+"phone_recording_countdown_format" = "Android 녹화 시작까지 %d초";
+"phone_recording_countdown_cancel" = "카운트다운 취소";
+"phone_recording_countdown_cancelled" = "녹화를 취소했습니다";

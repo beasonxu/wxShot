@@ -2,7 +2,8 @@ import AppKit
 
 final class PhoneCaptureController: NSObject {
     private enum Action { case snapshot, record }
-    private enum Phase { case idle, working, recording, stopping, saving }
+    private enum Phase { case idle, working, countingDown, recording, stopping, saving }
+    private let countdown = RecordingCountdown()
     private let queue = DispatchQueue(label: "dev.beason.wxshot.adb")
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private var phase: Phase = .idle { didSet { updateMenu() } }
@@ -32,8 +33,13 @@ final class PhoneCaptureController: NSObject {
     @objc func capture() { begin(.snapshot) }
 
     @objc func toggleRecording() {
-        if phase == .recording { stop() }
-        else { begin(.record) }
+        switch phase {
+        case .recording: stop()
+        case .countingDown:
+            cancelCountdown()
+            ToastWindow.show(message: PhoneShortcut.string("phone_recording_countdown_cancelled"))
+        default: begin(.record)
+        }
     }
 
     @objc private func openSettings() { onSettings() }
@@ -44,7 +50,7 @@ final class PhoneCaptureController: NSObject {
     }
 
     @objc private func updateMenu() {
-        let symbol = hasActiveRecording ? "record.circle.fill" : "iphone"
+        let symbol = hasActiveRecording ? "record.circle.fill" : (phase == .countingDown ? "timer" : "iphone")
         item.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Android ADB")
         item.button?.contentTintColor = hasActiveRecording ? .systemRed : nil
         let menu = NSMenu()
@@ -59,9 +65,13 @@ final class PhoneCaptureController: NSObject {
             }
         }
         add(PhoneShortcut.screenshot.title, #selector(capture), phase == .idle, shortcut: .screenshot)
-        let title = phase == .recording ? label("Stop Android Recording", "停止 Android 录屏")
-            : PhoneShortcut.recording.title
-        add(title, #selector(toggleRecording), phase == .idle || phase == .recording, shortcut: .recording)
+        let title: String
+        switch phase {
+        case .recording: title = label("Stop Android Recording", "停止 Android 录屏")
+        case .countingDown: title = PhoneShortcut.string("phone_recording_countdown_cancel")
+        default: title = PhoneShortcut.recording.title
+        }
+        add(title, #selector(toggleRecording), phase == .idle || phase == .countingDown || phase == .recording, shortcut: .recording)
         if let _ = lastRecording {
             add(label("Show Last Recording in Finder", "在 Finder 显示上次录屏"), #selector(revealRecording), true)
         }
@@ -92,7 +102,7 @@ final class PhoneCaptureController: NSObject {
                             self.phase = .idle
                             return
                         }
-                        self.record(adb, device, folder: folder)
+                        self.startCountdown(adb, device, folder: folder)
                     }
                 }
             }
@@ -164,6 +174,27 @@ final class PhoneCaptureController: NSObject {
         }
     }
 
+    private func startCountdown(_ adb: ADBClient, _ device: ADBDevice, folder: URL) {
+        phase = .countingDown
+        let cursor = NSEvent.mouseLocation
+        let screen = NSScreen.screens.first { $0.frame.contains(cursor) } ?? NSScreen.main
+        countdown.start(show: { remaining in
+            let message = String(format: PhoneShortcut.string("phone_recording_countdown_format"), remaining)
+            ToastWindow.show(message: message, on: screen, duration: 1.05)
+        }, ready: { [weak self] in
+            guard let self, self.phase == .countingDown else { return }
+            ToastWindow.dismiss()
+            self.record(adb, device, folder: folder)
+        })
+    }
+
+    private func cancelCountdown() {
+        guard phase == .countingDown else { return }
+        countdown.cancel()
+        ToastWindow.dismiss()
+        phase = .idle
+    }
+
     private func record(_ adb: ADBClient, _ device: ADBDevice, folder: URL) {
         let recording = ADBClient.Recording(device: device)
         do {
@@ -224,6 +255,7 @@ final class PhoneCaptureController: NSObject {
     }
 
     func canQuit() -> Bool {
+        cancelCountdown()
         guard hasActiveRecording else { return true }
         if phase == .recording { stop() }
         ToastWindow.show(message: label("Finishing Android recording. Quit again after it saves.", "正在结束 Android 录屏，保存后再退出。"))

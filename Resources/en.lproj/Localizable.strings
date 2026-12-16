@@ -793,3 +793,7 @@
 
 "phone_recording_folder" = "Choose where to save the Android recording";
 "phone_recording_folder_confirm" = "Choose Folder";
+
+"phone_recording_countdown_format" = "Starting Android recording in %d…";
+"phone_recording_countdown_cancel" = "Cancel Countdown";
+"phone_recording_countdown_cancelled" = "Recording cancelled";

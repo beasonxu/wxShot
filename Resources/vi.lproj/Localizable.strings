@@ -793,3 +793,7 @@
 
 "phone_recording_folder" = "Chọn thư mục lưu video Android";
 "phone_recording_folder_confirm" = "Chọn thư mục";
+
+"phone_recording_countdown_format" = "Bắt đầu quay Android sau %d…";
+"phone_recording_countdown_cancel" = "Hủy đếm ngược";
+"phone_recording_countdown_cancelled" = "Đã hủy quay màn hình";

@@ -793,3 +793,7 @@
 
 "phone_recording_folder" = "选择 Android 录屏保存目录";
 "phone_recording_folder_confirm" = "选择文件夹";
+
+"phone_recording_countdown_format" = "即将开始 Android 录屏：%d";
+"phone_recording_countdown_cancel" = "取消倒计时";
+"phone_recording_countdown_cancelled" = "已取消录屏";

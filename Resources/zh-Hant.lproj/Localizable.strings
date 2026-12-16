@@ -793,3 +793,7 @@
 
 "phone_recording_folder" = "選擇 Android 錄影儲存資料夾";
 "phone_recording_folder_confirm" = "選擇資料夾";
+
+"phone_recording_countdown_format" = "即將開始 Android 錄影：%d";
+"phone_recording_countdown_cancel" = "取消倒數";
+"phone_recording_countdown_cancelled" = "已取消錄影";

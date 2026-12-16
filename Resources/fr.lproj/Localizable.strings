@@ -793,3 +793,7 @@
 
 "phone_recording_folder" = "Choisir où enregistrer la vidéo Android";
 "phone_recording_folder_confirm" = "Choisir un dossier";
+
+"phone_recording_countdown_format" = "Enregistrement Android dans %d…";
+"phone_recording_countdown_cancel" = "Annuler le compte à rebours";
+"phone_recording_countdown_cancelled" = "Enregistrement annulé";
