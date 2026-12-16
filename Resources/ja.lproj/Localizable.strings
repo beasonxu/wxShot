@@ -790,3 +790,6 @@
 "phone_recording_shortcut" = "Android の画面を録画";
 "phone_choose_device" = "Android デバイスを選択";
 "phone_cancel" = "キャンセル";
+
+"phone_recording_folder" = "Android 録画の保存先を選択";
+"phone_recording_folder_confirm" = "フォルダを選択";

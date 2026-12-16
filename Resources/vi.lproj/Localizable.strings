@@ -790,3 +790,6 @@
 "phone_recording_shortcut" = "Quay màn hình Android";
 "phone_choose_device" = "Chọn thiết bị Android";
 "phone_cancel" = "Hủy";
+
+"phone_recording_folder" = "Chọn thư mục lưu video Android";
+"phone_recording_folder_confirm" = "Chọn thư mục";

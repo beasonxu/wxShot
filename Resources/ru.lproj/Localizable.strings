@@ -790,3 +790,6 @@
 "phone_recording_shortcut" = "Запись экрана Android";
 "phone_choose_device" = "Выберите устройство Android";
 "phone_cancel" = "Отмена";
+
+"phone_recording_folder" = "Выберите папку для записи Android";
+"phone_recording_folder_confirm" = "Выбрать папку";

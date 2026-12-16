@@ -790,3 +790,6 @@
 "phone_recording_shortcut" = "Record Android Screen";
 "phone_choose_device" = "Choose an Android device";
 "phone_cancel" = "Cancel";
+
+"phone_recording_folder" = "Choose where to save the Android recording";
+"phone_recording_folder_confirm" = "Choose Folder";

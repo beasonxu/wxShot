@@ -1007,7 +1007,11 @@ class OverlayWindowController {
         guard let window = windows.first(where: { $0.screen == screen }),
               let selectionView = window.contentView as? SelectionView else { return }
 
-        let displayMetrics = Self.displayMetrics(for: presetImage.size, on: screen)
+        let displayMetrics = Self.displayMetrics(
+            for: presetImage.size,
+            visibleSize: screen.visibleFrame.size,
+            fitWholeImage: presetSource == .android
+        )
         let imageSize = displayMetrics.viewportSize
         let visibleRect = Self.visibleRectInSelectionView(for: screen)
         let centeredOrigin = NSPoint(
@@ -1033,6 +1037,8 @@ class OverlayWindowController {
         // pass a sensible value derived from the selection rect.
         selectionDidComplete(rect: viewRect, inView: selectionView, isWindowSelection: false, windowID: nil)
 
+        // A phone capture opens ready to inspect; do not obscure details with the center hint.
+        guard presetSource != .android else { return }
         // Pin a hint to the center of the loaded image: X exits editing.
         let anchorRect = convertToScreenRect(viewRect, view: selectionView)
         let hint: String
@@ -1130,21 +1136,30 @@ class OverlayWindowController {
         return "\(width) x \(height) (\(percent)%)"
     }
 
-    private struct PresetDisplayMetrics {
+    struct PresetDisplayMetrics {
         let viewportSize: NSSize
         let canvasSize: NSSize
     }
 
-    private static func displayMetrics(for imageSize: NSSize, on screen: NSScreen) -> PresetDisplayMetrics {
-        let frame = screen.visibleFrame
+    static func displayMetrics(
+        for imageSize: NSSize,
+        visibleSize: NSSize,
+        fitWholeImage: Bool
+    ) -> PresetDisplayMetrics {
         let maxWidthFraction: CGFloat = 0.70
         let verticalMargin: CGFloat = 120 // leave room for toolbar above/below
 
         guard imageSize.width > 0, imageSize.height > 0 else {
             return PresetDisplayMetrics(viewportSize: imageSize, canvasSize: imageSize)
         }
-        let maxWidth = max(1, floor(frame.width * maxWidthFraction))
-        let maxViewportHeight = max(1, floor(frame.height - verticalMargin))
+        let maxWidth = max(1, floor(visibleSize.width * maxWidthFraction))
+        let maxViewportHeight = max(1, floor(visibleSize.height - verticalMargin))
+        if fitWholeImage {
+            // Scale the display only, preserving source dimensions in the editor and export.
+            let ratio = min(1, maxWidth / imageSize.width, maxViewportHeight / imageSize.height)
+            let fitted = NSSize(width: imageSize.width * ratio, height: imageSize.height * ratio)
+            return PresetDisplayMetrics(viewportSize: fitted, canvasSize: fitted)
+        }
         let ratio = min(1.0, maxWidth / imageSize.width)
         let canvasSize = NSSize(
             width: max(1, floor(imageSize.width * ratio)),

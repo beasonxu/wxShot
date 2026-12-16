@@ -790,3 +790,6 @@
 "phone_recording_shortcut" = "Enregistrer l’écran Android";
 "phone_choose_device" = "Choisir un appareil Android";
 "phone_cancel" = "Annuler";
+
+"phone_recording_folder" = "Choisir où enregistrer la vidéo Android";
+"phone_recording_folder_confirm" = "Choisir un dossier";

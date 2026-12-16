@@ -790,3 +790,6 @@
 "phone_recording_shortcut" = "Android 화면 녹화";
 "phone_choose_device" = "Android 기기 선택";
 "phone_cancel" = "취소";
+
+"phone_recording_folder" = "Android 녹화 저장 위치 선택";
+"phone_recording_folder_confirm" = "폴더 선택";

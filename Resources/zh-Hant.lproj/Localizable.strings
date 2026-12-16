@@ -790,3 +790,6 @@
 "phone_recording_shortcut" = "錄製 Android 螢幕";
 "phone_choose_device" = "選擇 Android 裝置";
 "phone_cancel" = "取消";
+
+"phone_recording_folder" = "選擇 Android 錄影儲存資料夾";
+"phone_recording_folder_confirm" = "選擇資料夾";

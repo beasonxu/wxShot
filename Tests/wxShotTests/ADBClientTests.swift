@@ -52,6 +52,57 @@ final class ADBClientTests: XCTestCase {
         XCTAssertEqual(screenshot.current(in: reloaded).keyCode, UInt32(kVK_ANSI_S))
     }
 
+    func testAndroidPreviewFitsTallAndWideCapturesWithoutCropping() {
+        let display = NSSize(width: 1280, height: 720)
+        for size in [NSSize(width: 1440, height: 3088), NSSize(width: 3088, height: 1440)] {
+            let fit = OverlayWindowController.displayMetrics(
+                for: size, visibleSize: display, fitWholeImage: true
+            )
+            XCTAssertEqual(fit.viewportSize, fit.canvasSize)
+            XCTAssertLessThanOrEqual(fit.viewportSize.width, 896)
+            XCTAssertLessThanOrEqual(fit.viewportSize.height, 600)
+            XCTAssertEqual(fit.viewportSize.width / fit.viewportSize.height, size.width / size.height, accuracy: 0.0001)
+        }
+        let old = OverlayWindowController.displayMetrics(
+            for: NSSize(width: 1440, height: 3088), visibleSize: display, fitWholeImage: false
+        )
+        XCTAssertGreaterThan(old.canvasSize.height, old.viewportSize.height)
+    }
+
+    @MainActor
+    func testPreviewFitLeavesFullResolutionImageAvailableForExport() throws {
+        let size = NSSize(width: 1080, height: 2340)
+        let rep = try XCTUnwrap(NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: 1080, pixelsHigh: 2340,
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+        ))
+        let original = NSImage(size: size)
+        original.addRepresentation(rep)
+        let fit = OverlayWindowController.displayMetrics(
+            for: size, visibleSize: NSSize(width: 1280, height: 720), fitWholeImage: true
+        )
+        let canvas = EditCanvasView(frame: NSRect(origin: .zero, size: fit.canvasSize))
+        canvas.overrideBaseImage = original
+        let exported = try XCTUnwrap(canvas.compositeImage(fallbackBaseImage: original)?.cgImagePreservingBacking())
+        XCTAssertEqual(exported.width, 1080)
+        XCTAssertEqual(exported.height, 2340)
+    }
+
+    func testRecordingFolderRemembersSelectionAndHandlesMissingDirectory() throws {
+        let domain = "wxshot.recording.tests.\(UUID())"
+        let prefs = try XCTUnwrap(UserDefaults(suiteName: domain))
+        defer { prefs.removePersistentDomain(forName: domain) }
+        let initial = PhoneCaptureController.recordingFolderStart(in: prefs)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(domain)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        PhoneCaptureController.rememberRecordingFolder(folder, in: prefs)
+        XCTAssertEqual(PhoneCaptureController.recordingFolderStart(in: prefs).path, folder.path)
+        try FileManager.default.removeItem(at: folder)
+        XCTAssertEqual(PhoneCaptureController.recordingFolderStart(in: prefs), initial)
+    }
+
     func testAndroidEmulatorScreenshotAndRecording() async throws {
         guard let serial = ProcessInfo.processInfo.environment["WXSHOT_ADB_TEST_DEVICE"],
               serial.hasPrefix("emulator-") else { throw XCTSkip("Opt in with an emulator serial") }

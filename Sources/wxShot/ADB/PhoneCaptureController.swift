@@ -6,7 +6,7 @@ final class PhoneCaptureController: NSObject {
     private let queue = DispatchQueue(label: "dev.beason.wxshot.adb")
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private var phase: Phase = .idle { didSet { updateMenu() } }
-    private var active: (ADBClient, ADBClient.Recording, Process)?
+    private var active: (ADBClient, ADBClient.Recording, Process, URL)?
     private var lastRecording: URL?
     private let onScreenshot: (NSImage) -> Void
 
@@ -87,7 +87,12 @@ final class PhoneCaptureController: NSObject {
                     guard let device = self.choose(devices, action: action) else { self.phase = .idle; return }
                     switch action {
                     case .snapshot: self.takeSnapshot(adb, device)
-                    case .record: self.record(adb, device)
+                    case .record:
+                        guard let folder = Self.chooseRecordingFolder() else {
+                            self.phase = .idle
+                            return
+                        }
+                        self.record(adb, device, folder: folder)
                     }
                 }
             }
@@ -114,6 +119,34 @@ final class PhoneCaptureController: NSObject {
         return (alert, picker)
     }
 
+    private static let recordingFolderPreference = "phoneRecordingFolder"
+
+    static func recordingFolderStart(in defaults: UserDefaults = .standard) -> URL {
+        if let saved = defaults.url(forKey: recordingFolderPreference),
+           (try? saved.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
+            return saved
+        }
+        return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Movies", isDirectory: true)
+    }
+
+    static func rememberRecordingFolder(_ folder: URL, in defaults: UserDefaults = .standard) {
+        defaults.set(folder, forKey: recordingFolderPreference)
+    }
+
+    private static func chooseRecordingFolder() -> URL? {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = recordingFolderStart()
+        panel.title = PhoneShortcut.string("phone_recording_folder")
+        panel.prompt = PhoneShortcut.string("phone_recording_folder_confirm")
+        guard panel.runModal() == .OK, let folder = panel.url else { return nil }
+        rememberRecordingFolder(folder)
+        return folder
+    }
+
     private func takeSnapshot(_ adb: ADBClient, _ device: ADBDevice) {
         queue.async { [weak self] in
             let result = Result { try adb.screenshot(device) }
@@ -131,13 +164,13 @@ final class PhoneCaptureController: NSObject {
         }
     }
 
-    private func record(_ adb: ADBClient, _ device: ADBDevice) {
+    private func record(_ adb: ADBClient, _ device: ADBDevice, folder: URL) {
         let recording = ADBClient.Recording(device: device)
         do {
             let process = try adb.start(recording) { [weak self] _ in
                 DispatchQueue.main.async { self?.recordingEnded(recording.id) }
             }
-            active = (adb, recording, process)
+            active = (adb, recording, process, folder)
             phase = .recording
             let key = PhoneShortcut.recording.display
             ToastWindow.show(message: label("Android recording · \(key) to stop · 3 min max", "Android 正在录屏 · \(key) 停止 · 最长 3 分钟"))
@@ -145,7 +178,7 @@ final class PhoneCaptureController: NSObject {
     }
 
     private func stop() {
-        guard let (adb, recording, _) = active else { return }
+        guard let (adb, recording, _, _) = active else { return }
         phase = .stopping
         queue.async { [weak self] in
             var stopped = false
@@ -164,12 +197,10 @@ final class PhoneCaptureController: NSObject {
     }
 
     private func recordingEnded(_ id: String) {
-        guard let (adb, recording, _) = active, recording.id == id else { return }
+        guard let (adb, recording, _, folder) = active, recording.id == id else { return }
         active = nil
         phase = .saving
         Task.detached { [weak self] in
-            let folder = FileManager.default.homeDirectoryForCurrentUser
-                .appendingPathComponent("Movies/wxShot ADB", isDirectory: true)
             let result: Result<URL, Error>
             do { result = .success(try await adb.save(recording, in: folder)) }
             catch { result = .failure(error) }
@@ -184,7 +215,7 @@ final class PhoneCaptureController: NSObject {
                 case .success(let url):
                     self.lastRecording = url
                     self.updateMenu()
-                    ToastWindow.show(message: self.label("MP4 saved in Movies/wxShot ADB", "MP4 已存到「影片/wxShot ADB」"))
+                    ToastWindow.show(message: self.label("MP4 saved to \(folder.lastPathComponent)", "MP4 已存到「\(folder.lastPathComponent)」"))
                 case .failure:
                     ToastWindow.show(message: self.label("Recording could not be saved. If it finished, recover it on the device at: \(recording.remote)", "录屏未能保存。若手机已录完，可从此路径取回：\(recording.remote)"), duration: 8)
                 }
