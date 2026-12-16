@@ -5,6 +5,19 @@ import AVFoundation
 @testable import wxShot
 
 final class ADBClientTests: XCTestCase {
+    @MainActor
+    func testCameraStatusMenuContainsBothAndroidActions() {
+        _ = NSApplication.shared
+        let camera = StatusBarController(onTakeScreenshot: {}, onTakeFullScreenScreenshot: {}, onOpenSettings: {})
+        let android = PhoneCaptureController(onScreenshot: { _ in }, onSettings: {})
+        camera.phoneCapture = android
+        let actions = camera.captureMenu?.items.filter { $0.target === android } ?? []
+        XCTAssertEqual(actions.map(\.title), [PhoneShortcut.screenshot.title, PhoneShortcut.recording.title])
+        XCTAssertEqual(actions.map(\.action), [#selector(PhoneCaptureController.capture), #selector(PhoneCaptureController.toggleRecording)])
+        XCTAssertTrue(actions.allSatisfy(\.isEnabled))
+        XCTAssertEqual(camera.captureMenu?.items.first?.title, L10n.takeScreenshot)
+    }
+
     func testDeviceDiscoveryExcludesUnauthorizedAndOffline() {
         let output = """
         List of devices attached

@@ -34,6 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func refreshAndroidActions() {
         guard let phoneCapture else { return }
+        statusBarController?.refreshMenu()
         androidScreenshotMenuItem.title = PhoneShortcut.screenshot.title
         androidRecordingMenuItem.title = phoneCapture.recordingMenuTitle
         androidScreenshotMenuItem.isEnabled = phoneCapture.canTakeScreenshot
@@ -97,6 +98,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             onScreenshot: { [weak self] in self?.openPhoneScreenshot($0) },
             onSettings: { [weak self] in self?.openSettings() }
         )
+        statusBarController?.phoneCapture = phoneCapture
         setupAndroidActions()
         WeChatMonitor.shared.start()
         applyHotkeyState()

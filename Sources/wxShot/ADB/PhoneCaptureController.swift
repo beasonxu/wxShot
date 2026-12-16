@@ -60,23 +60,37 @@ final class PhoneCaptureController: NSObject {
         if let lastRecording { NSWorkspace.shared.activateFileViewerSelecting([lastRecording]) }
     }
 
+    func captureMenuItems() -> [NSMenuItem] {
+        [makeCaptureMenuItem(.screenshot, title: PhoneShortcut.screenshot.title,
+                             action: #selector(capture), enabled: canTakeScreenshot, symbol: "iphone"),
+         makeCaptureMenuItem(.recording, title: recordingMenuTitle,
+                             action: #selector(toggleRecording), enabled: canToggleRecording,
+                             symbol: hasActiveRecording ? "stop.circle" : "record.circle")]
+    }
+
+    private func makeCaptureMenuItem(_ shortcut: PhoneShortcut, title: String,
+                                     action: Selector, enabled: Bool, symbol: String) -> NSMenuItem {
+        let entry = NSMenuItem(title: title, action: action, keyEquivalent: "")
+        entry.target = self
+        entry.isEnabled = enabled
+        entry.image = StatusBarController.menuIcon(systemName: symbol)
+        let (keyCode, modifiers) = shortcut.current()
+        HotkeyManager.apply(keyCode: keyCode, modifiers: modifiers, to: entry)
+        return entry
+    }
+
     @objc private func updateMenu() {
         let symbol = hasActiveRecording ? "record.circle.fill" : (phase == .countingDown ? "timer" : "iphone")
         item.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Android ADB")
         item.button?.contentTintColor = hasActiveRecording ? .systemRed : nil
         let menu = NSMenu()
         menu.autoenablesItems = false
-        func add(_ title: String, _ selector: Selector, _ enabled: Bool, shortcut: PhoneShortcut? = nil) {
+        func add(_ title: String, _ selector: Selector, _ enabled: Bool) {
             let entry = menu.addItem(withTitle: title, action: selector, keyEquivalent: "")
             entry.target = self
             entry.isEnabled = enabled
-            if let shortcut {
-                let (kc, mods) = shortcut.current()
-                HotkeyManager.apply(keyCode: kc, modifiers: mods, to: entry)
-            }
         }
-        add(PhoneShortcut.screenshot.title, #selector(capture), canTakeScreenshot, shortcut: .screenshot)
-        add(recordingMenuTitle, #selector(toggleRecording), canToggleRecording, shortcut: .recording)
+        captureMenuItems().forEach(menu.addItem)
         if let _ = lastRecording {
             add(label("Show Last Recording in Finder", "在 Finder 显示上次录屏"), #selector(revealRecording), true)
         }

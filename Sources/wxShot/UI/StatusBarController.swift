@@ -6,6 +6,7 @@ final class StatusBarController: NSObject {
     private let onTakeScreenshot: () -> Void
     private let onTakeFullScreenScreenshot: () -> Void
     private let onOpenSettings: () -> Void
+    weak var phoneCapture: PhoneCaptureController? { didSet { refreshMenu() } }
 
     init(
         onTakeScreenshot: @escaping () -> Void,
@@ -26,21 +27,24 @@ final class StatusBarController: NSObject {
             button.imagePosition = .imageOnly
             button.imageScaling = .scaleProportionallyDown
         }
-        setupMenu()
+        refreshMenu()
 
         for name in [Notification.Name.languageDidChange, .hotkeyDidChange, .updateStateDidChange] {
             NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                self?.setupMenu()
+                self?.refreshMenu()
             }
         }
     }
+
+    var captureMenu: NSMenu? { statusItem.menu }
 
     func setMenuBarVisible(_ visible: Bool) {
         statusItem.isVisible = visible
     }
 
-    private func setupMenu() {
+    func refreshMenu() {
         let menu = NSMenu()
+        menu.autoenablesItems = false
 
         let screenshotItem = NSMenuItem(title: L10n.takeScreenshot, action: #selector(takeScreenshot), keyEquivalent: "")
         screenshotItem.target = self
@@ -53,6 +57,11 @@ final class StatusBarController: NSObject {
         fullScreenItem.image = Self.menuIcon(systemName: "display")
         HotkeyManager.applyFullScreenScreenshotToMenuItem(fullScreenItem)
         menu.addItem(fullScreenItem)
+
+        if let phoneCapture {
+            menu.addItem(.separator())
+            phoneCapture.captureMenuItems().forEach(menu.addItem)
+        }
 
         menu.addItem(.separator())
 
@@ -68,13 +77,14 @@ final class StatusBarController: NSObject {
         menu.addItem(.separator())
 
         let quitItem = NSMenuItem(title: L10n.quitApp, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        quitItem.target = NSApp
         quitItem.image = Self.menuIcon(systemName: "power")
         menu.addItem(quitItem)
 
         statusItem.menu = menu
     }
 
-    fileprivate static func menuIcon(systemName: String) -> NSImage? {
+    static func menuIcon(systemName: String) -> NSImage? {
         let config = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
         let image = NSImage(systemSymbolName: systemName, accessibilityDescription: nil)?
             .withSymbolConfiguration(config)
