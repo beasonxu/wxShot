@@ -129,7 +129,7 @@
 "record" = "Ghi màn hình";
 "colorPicker" = "Chọn màu";
 "settings" = "Cài đặt";
-"quitApp" = "Thoát wxShot";
+"quitApp" = "Thoát Beason Capture";
 "historyMenu" = "Lịch sử";
 "historyClear" = "Xóa lịch sử";
 "historyCleared" = "Đã xóa lịch sử";
@@ -808,3 +808,8 @@
 "quit_other_failed" = "Không gửi được yêu cầu thoát.";
 "quit_other_requested" = "Đã yêu cầu thoát. Kiểm tra thông báo lưu của ứng dụng.";
 "quit_other_closed" = "Đã thoát ứng dụng được chọn.";
+
+"capture_downloads" = "Tải xuống";
+"capture_feedback_hint" = "Mở trang Beason Capture để được hỗ trợ và gửi phản hồi.";
+
+"phone_stop_recording" = "Dừng quay Android";

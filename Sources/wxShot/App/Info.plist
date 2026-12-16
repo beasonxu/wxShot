@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>wxShot ADB</string>
+	<string>Beason Capture</string>
 	<key>CFBundleExecutable</key>
 	<string>wxShot</string>
 	<key>CFBundleIconFile</key>
@@ -26,13 +26,13 @@
 		<string>vi</string>
 	</array>
 	<key>CFBundleName</key>
-	<string>wxShot ADB</string>
+	<string>Beason Capture</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.2.5</string>
+	<string>0.2.6</string>
 	<key>CFBundleVersion</key>
-	<string>11</string>
+	<string>12</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>
@@ -46,6 +46,6 @@
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSScreenCaptureUsageDescription</key>
-	<string>wxShot needs screen recording access to capture the area you select. Nothing is recorded or uploaded.</string>
+	<string>Beason Capture needs screen recording access to capture the area you select. Nothing is recorded or uploaded.</string>
 </dict>
 </plist>

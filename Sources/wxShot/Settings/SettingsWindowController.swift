@@ -7,6 +7,27 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
 
     var onMenuBarToggle: ((Bool) -> Void)?
 
+    var onAndroidScreenshot: (() -> Void)?
+    var onAndroidRecording: (() -> Void)?
+    private let androidScreenshotButton = NSButton()
+    private let androidRecordingButton = NSButton()
+    private var androidRecordingTitle: String?
+    private var androidScreenshotEnabled = true
+    private var androidRecordingEnabled = true
+
+    func refreshAndroidActions(screenshotEnabled: Bool, recordingEnabled: Bool, recordingTitle: String?) {
+        androidScreenshotEnabled = screenshotEnabled
+        androidRecordingEnabled = recordingEnabled
+        androidRecordingTitle = recordingTitle
+        androidScreenshotButton.title = PhoneShortcut.screenshot.title
+        androidRecordingButton.title = recordingTitle ?? PhoneShortcut.recording.title
+        androidScreenshotButton.isEnabled = screenshotEnabled
+        androidRecordingButton.isEnabled = recordingEnabled
+    }
+
+    @objc private func takeAndroidScreenshot() { onAndroidScreenshot?() }
+    @objc private func toggleAndroidRecording() { onAndroidRecording?() }
+
     private weak var settingsScrollView: NSScrollView?
     private let recorder = ShortcutRecorderView()
     private let shortcutSettings = ShortcutSettingsView()
@@ -71,13 +92,29 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     // MARK: - Building
 
     private func buildContent() {
-        window?.title = L10n.wxSettingsWindowTitle
+        window?.title = "\(CaptureBrand.name) · \(L10n.settingsTitle)"
 
         let stack = NSStackView()
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 10
         stack.edgeInsets = NSEdgeInsets(top: 20, left: 24, bottom: 20, right: 24)
+
+        stack.addArrangedSubview(sectionTitle("Android"))
+        androidScreenshotButton.target = self
+        androidScreenshotButton.action = #selector(takeAndroidScreenshot)
+        androidScreenshotButton.bezelStyle = .rounded
+        androidScreenshotButton.identifier = NSUserInterfaceItemIdentifier("settings.android.screenshot")
+        androidRecordingButton.target = self
+        androidRecordingButton.action = #selector(toggleAndroidRecording)
+        androidRecordingButton.bezelStyle = .rounded
+        androidRecordingButton.identifier = NSUserInterfaceItemIdentifier("settings.android.recording")
+        refreshAndroidActions(screenshotEnabled: androidScreenshotEnabled, recordingEnabled: androidRecordingEnabled,
+                              recordingTitle: androidRecordingTitle)
+        let androidActions = NSStackView(views: [androidScreenshotButton, androidRecordingButton])
+        androidActions.spacing = 8
+        stack.addArrangedSubview(androidActions)
+        stack.addArrangedSubview(divider())
 
         stack.addArrangedSubview(sectionTitle(L10n.wxSectionShortcut))
         stack.addArrangedSubview(recorder)
@@ -128,8 +165,11 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         telemetryCheckbox.title = L10n.wxTelemetryToggle
         telemetryCheckbox.target = self
         telemetryCheckbox.action = #selector(telemetryChanged)
-        [launchAtLoginCheckbox, menuBarCheckbox, telemetryCheckbox].forEach(stack.addArrangedSubview)
+        [launchAtLoginCheckbox, menuBarCheckbox].forEach(stack.addArrangedSubview)
+        #if !ADB_FORK
+        stack.addArrangedSubview(telemetryCheckbox)
         stack.addArrangedSubview(note(L10n.wxTelemetryHint))
+        #endif
 
         languagePopup.removeAllItems()
         for language in AppLanguage.allCases { languagePopup.addItem(withTitle: language.displayName) }
@@ -139,7 +179,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
 
         stack.addArrangedSubview(divider())
         stack.addArrangedSubview(sectionTitle(L10n.wxSectionFeedback))
-        stack.addArrangedSubview(note(L10n.wxFeedbackHint))
+        stack.addArrangedSubview(note(Localizer.string("capture_feedback_hint")))
         let feedbackButton = NSButton(title: L10n.wxFeedbackButton, target: self, action: #selector(sendFeedback))
         feedbackButton.bezelStyle = .rounded
         stack.addArrangedSubview(feedbackButton)
@@ -189,7 +229,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private func header() -> NSView {
-        let name = NSTextField(labelWithString: "wxShot ADB")
+        let name = NSTextField(labelWithString: CaptureBrand.name)
         name.font = .systemFont(ofSize: 22, weight: .semibold)
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         let versionLabel = NSTextField(labelWithString: "v\(version)")
@@ -219,9 +259,9 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     private func footer() -> NSView {
         let links = NSStackView()
         links.spacing = 14
-        links.addArrangedSubview(linkButton(L10n.wxAboutWebsite, "https://ntfstool.com/wxshot/"))
-        links.addArrangedSubview(linkButton(L10n.wxAboutSource, "https://github.com/ntfstool/wxShot"))
-        links.addArrangedSubview(linkButton("⭐ " + L10n.wxStarOnGitHub, "https://github.com/ntfstool/wxShot"))
+        links.addArrangedSubview(linkButton(L10n.wxAboutWebsite, CaptureBrand.preferredWebsite.absoluteString))
+        links.addArrangedSubview(linkButton(L10n.wxAboutSource, CaptureBrand.source.absoluteString))
+        links.addArrangedSubview(linkButton(Localizer.string("capture_downloads"), CaptureBrand.releases.absoluteString))
         #if !MAS && !ADB_FORK
         let update = NSButton(title: L10n.checkForUpdatesMenu, target: self, action: #selector(checkForUpdates))
         update.bezelStyle = .rounded
@@ -279,7 +319,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         case .loggedIn: weChatStatusLabel.stringValue = L10n.wxWeChatStatusLoggedIn
         }
         for (policy, button) in policyButtons { button.state = policy == Defaults.weChatPolicy ? .on : .off }
-        let owner = WeChatMonitor.shared.shouldOwnShortcut() ? "wxShot" : L10n.wxOwnerWeChat
+        let owner = WeChatMonitor.shared.shouldOwnShortcut() ? CaptureBrand.name : L10n.wxOwnerWeChat
         ownerLabel.stringValue = L10n.wxShortcutOwner(owner)
     }
 
@@ -327,43 +367,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
 
     /// Collects free-form feedback and hands it to the user's mail app (no server, nothing is uploaded by wxShot).
     @objc private func sendFeedback() {
-        let alert = NSAlert()
-        alert.messageText = L10n.wxFeedbackTitle
-        alert.informativeText = L10n.wxFeedbackInfo
-        alert.addButton(withTitle: L10n.wxFeedbackSend)
-        alert.addButton(withTitle: L10n.tipCancel)
-        alert.addButton(withTitle: L10n.wxFeedbackGitHub)
-
-        let textView = NSTextView(frame: NSRect(x: 0, y: 0, width: 380, height: 130))
-        textView.isRichText = false
-        textView.font = .systemFont(ofSize: 13)
-        textView.isVerticallyResizable = true
-        textView.autoresizingMask = [.width]
-        textView.textContainerInset = NSSize(width: 4, height: 6)
-        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 380, height: 130))
-        scroll.documentView = textView
-        scroll.hasVerticalScroller = true
-        scroll.borderType = .bezelBorder
-        alert.accessoryView = scroll
-        alert.window.initialFirstResponder = textView
-
-        switch alert.runModal() {
-        case .alertFirstButtonReturn:
-            let text = textView.string.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !text.isEmpty else { return }
-            let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-            let body = "\(text)\n\n--\nwxShot \(version)\nmacOS \(ProcessInfo.processInfo.operatingSystemVersionString)"
-            var components = URLComponents(string: "mailto:service@ntfstool.com")!
-            components.queryItems = [URLQueryItem(name: "subject", value: "wxShot feedback"), URLQueryItem(name: "body", value: body)]
-            // Keep a copy: a Mac without a configured mail app silently ignores mailto links.
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(text, forType: .string)
-            if let url = components.url { NSWorkspace.shared.open(url) }
-        case .alertThirdButtonReturn:
-            NSWorkspace.shared.open(URL(string: "https://github.com/ntfstool/wxShot/issues")!)
-        default:
-            break
-        }
+        NSWorkspace.shared.open(CaptureBrand.help)
     }
 
     @objc private func openLink(_ sender: NSButton) {

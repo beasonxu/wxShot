@@ -6,10 +6,21 @@ final class PhoneCaptureController: NSObject {
     private let countdown = RecordingCountdown()
     private let queue = DispatchQueue(label: "dev.beason.wxshot.adb")
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-    private var phase: Phase = .idle { didSet { updateMenu() } }
+    private var phase: Phase = .idle { didSet { updateMenu(); onStateChange?() } }
     private var active: (ADBClient, ADBClient.Recording, Process, URL)?
     private var lastRecording: URL?
     private let onScreenshot: (NSImage) -> Void
+
+    var onStateChange: (() -> Void)?
+    var canTakeScreenshot: Bool { phase == .idle }
+    var canToggleRecording: Bool { phase == .idle || phase == .countingDown || phase == .recording }
+    var recordingMenuTitle: String {
+        switch phase {
+        case .recording: return Localizer.string("phone_stop_recording")
+        case .countingDown: return PhoneShortcut.string("phone_recording_countdown_cancel")
+        default: return PhoneShortcut.recording.title
+        }
+    }
 
     var hasActiveRecording: Bool { phase == .recording || phase == .stopping || phase == .saving }
 
@@ -64,20 +75,14 @@ final class PhoneCaptureController: NSObject {
                 HotkeyManager.apply(keyCode: kc, modifiers: mods, to: entry)
             }
         }
-        add(PhoneShortcut.screenshot.title, #selector(capture), phase == .idle, shortcut: .screenshot)
-        let title: String
-        switch phase {
-        case .recording: title = label("Stop Android Recording", "停止 Android 录屏")
-        case .countingDown: title = PhoneShortcut.string("phone_recording_countdown_cancel")
-        default: title = PhoneShortcut.recording.title
-        }
-        add(title, #selector(toggleRecording), phase == .idle || phase == .countingDown || phase == .recording, shortcut: .recording)
+        add(PhoneShortcut.screenshot.title, #selector(capture), canTakeScreenshot, shortcut: .screenshot)
+        add(recordingMenuTitle, #selector(toggleRecording), canToggleRecording, shortcut: .recording)
         if let _ = lastRecording {
             add(label("Show Last Recording in Finder", "在 Finder 显示上次录屏"), #selector(revealRecording), true)
         }
         menu.addItem(.separator())
-        add(label("wxShot ADB Settings…", "wxShot ADB 设置…"), #selector(openSettings), true)
-        add(label("Quit wxShot ADB", "退出 wxShot ADB"), #selector(quit), true)
+        add("\(CaptureBrand.name) · \(L10n.settingsTitle)…", #selector(openSettings), true)
+        add(L10n.quitApp, #selector(quit), true)
         item.menu = menu
     }
 

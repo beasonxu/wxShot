@@ -129,7 +129,7 @@
 "record" = "녹화";
 "colorPicker" = "색상 추출기";
 "settings" = "설정";
-"quitApp" = "wxShot 종료";
+"quitApp" = "Beason Capture 종료";
 "historyMenu" = "기록";
 "historyClear" = "기록 지우기";
 "historyCleared" = "기록 지움";
@@ -808,3 +808,8 @@
 "quit_other_failed" = "종료를 요청할 수 없습니다.";
 "quit_other_requested" = "종료를 요청했습니다. 저장 확인을 살펴보세요.";
 "quit_other_closed" = "선택한 앱이 종료되었습니다.";
+
+"capture_downloads" = "다운로드";
+"capture_feedback_hint" = "Beason Capture 웹사이트에서 도움말 및 의견을 확인하세요.";
+
+"phone_stop_recording" = "Android 녹화 중지";

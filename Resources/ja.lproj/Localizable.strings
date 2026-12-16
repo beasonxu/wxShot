@@ -129,7 +129,7 @@
 "record" = "録画";
 "colorPicker" = "カラーピッカー";
 "settings" = "設定";
-"quitApp" = "wxShot を終了";
+"quitApp" = "Beason Capture を終了";
 "historyMenu" = "履歴";
 "historyClear" = "履歴を消去";
 "historyCleared" = "履歴を消去しました";
@@ -808,3 +808,8 @@
 "quit_other_failed" = "終了を要求できませんでした。";
 "quit_other_requested" = "終了を要求しました。保存の確認がないか確認してください。";
 "quit_other_closed" = "選択したアプリが終了しました。";
+
+"capture_downloads" = "ダウンロード";
+"capture_feedback_hint" = "Beason Capture の公式サイトでサポートとフィードバックを利用できます。";
+
+"phone_stop_recording" = "Android の録画を停止";

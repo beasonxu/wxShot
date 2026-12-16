@@ -129,7 +129,7 @@
 "record" = "Запись";
 "colorPicker" = "Пипетка";
 "settings" = "Настройки";
-"quitApp" = "Завершить wxShot";
+"quitApp" = "Выйти из Beason Capture";
 "historyMenu" = "История";
 "historyClear" = "Очистить историю";
 "historyCleared" = "История очищена";
@@ -808,3 +808,8 @@
 "quit_other_failed" = "Не удалось запросить закрытие.";
 "quit_other_requested" = "Закрытие запрошено. Проверьте запрос на сохранение.";
 "quit_other_closed" = "Выбранное приложение закрыто.";
+
+"capture_downloads" = "Загрузки";
+"capture_feedback_hint" = "Помощь и обратная связь на сайте Beason Capture.";
+
+"phone_stop_recording" = "Остановить запись Android";

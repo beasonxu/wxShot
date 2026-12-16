@@ -18,4 +18,4 @@ vendored PermissionFlow.
 - Translate uses Apple on-device Translation (macOS 15+, `OCR/TranslationBridge.swift`); share uses the system share sheet.
 - This fork adds Android ADB screenshot and recording. Keep upstream behavior otherwise.
 - Fork builds use a different bundle ID and disable upstream update checks and telemetry. Preserve MIT attribution.
-- `scripts/build.sh` produces `dist/wxShot ADB.app`; do not overwrite an installed upstream app.
+- `scripts/build.sh` produces `dist/Beason Capture.app`; do not overwrite an installed upstream app.

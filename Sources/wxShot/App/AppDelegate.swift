@@ -4,6 +4,43 @@ import AppKit
 /// the app is running, and launching the app again opens Settings.
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var phoneCapture: PhoneCaptureController?
+    private let androidMenu = NSMenu(title: "Android")
+    private let androidMenuItem = NSMenuItem(title: "Android", action: nil, keyEquivalent: "")
+    private let androidScreenshotMenuItem = NSMenuItem()
+    private let androidRecordingMenuItem = NSMenuItem()
+
+    @objc private func takeAndroidScreenshot() { phoneCapture?.capture() }
+    @objc private func toggleAndroidRecording() { phoneCapture?.toggleRecording() }
+
+    private func setupAndroidActions() {
+        androidMenu.autoenablesItems = false
+        androidScreenshotMenuItem.target = self
+        androidScreenshotMenuItem.action = #selector(takeAndroidScreenshot)
+        androidRecordingMenuItem.target = self
+        androidRecordingMenuItem.action = #selector(toggleAndroidRecording)
+        androidMenu.addItem(androidScreenshotMenuItem)
+        androidMenu.addItem(androidRecordingMenuItem)
+        androidMenuItem.submenu = androidMenu
+        NSApp.mainMenu?.addItem(androidMenuItem)
+        let settings = SettingsWindowController.shared
+        settings.onAndroidScreenshot = { [weak self] in self?.takeAndroidScreenshot() }
+        settings.onAndroidRecording = { [weak self] in self?.toggleAndroidRecording() }
+        phoneCapture?.onStateChange = { [weak self] in self?.refreshAndroidActions() }
+        NotificationCenter.default.addObserver(forName: .languageDidChange, object: nil, queue: .main) { [weak self] _ in
+            self?.refreshAndroidActions()
+        }
+        refreshAndroidActions()
+    }
+
+    private func refreshAndroidActions() {
+        guard let phoneCapture else { return }
+        androidScreenshotMenuItem.title = PhoneShortcut.screenshot.title
+        androidRecordingMenuItem.title = phoneCapture.recordingMenuTitle
+        androidScreenshotMenuItem.isEnabled = phoneCapture.canTakeScreenshot
+        androidRecordingMenuItem.isEnabled = phoneCapture.canToggleRecording
+        SettingsWindowController.shared.refreshAndroidActions(screenshotEnabled: phoneCapture.canTakeScreenshot,
+            recordingEnabled: phoneCapture.canToggleRecording, recordingTitle: phoneCapture.recordingMenuTitle)
+    }
     private var statusBarController: StatusBarController?
     private var overlayController: OverlayWindowController? {
         didSet {
@@ -60,6 +97,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             onScreenshot: { [weak self] in self?.openPhoneScreenshot($0) },
             onSettings: { [weak self] in self?.openSettings() }
         )
+        setupAndroidActions()
         WeChatMonitor.shared.start()
         applyHotkeyState()
 

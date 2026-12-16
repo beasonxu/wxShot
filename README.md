@@ -1,14 +1,16 @@
-# wxShot ADB
+# Beason Capture
 
 [wxShot](https://github.com/ntfstool/wxShot) 的独立 MIT fork；原版可保留。这个版本不连接上游更新与遥测服务。
 
 - **⌃⌥⌘S**：通过 ADB 截取 Android 屏幕，打开原有编辑器并显示完整画面；复制和保存保留原始分辨率。
 - **⌃⌥⌘R**：开始/停止 Android 录屏。菜单栏手机按钮录制时变红，选完设备和保存目录后倒数 3 秒再开始；倒数时再按录屏快捷键可取消，录制中再按则停止并保存 MP4。单段最长 3 分钟，不录声音。菜单可在 Finder 显示上次的文件。
 - 支持已授权的 USB 或无线调试。每次截图或开始录屏前都选择设备（只有一台时也要确认）；停止录屏无需选设备。没有授权不会截图。受 Android 系统保护的内容仍可能显示黑屏。
-- 用 `scripts/build.sh` 本机打包 `dist/wxShot ADB.app`。与原版一起运行时，若两者都配置默认 ⌥A，同一个 Mac 截图快捷键只能由一个应用注册；手机快捷键不受影响。
+- 用 `scripts/build.sh` 本机打包 `dist/Beason Capture.app`。与原版一起运行时，若两者都配置默认 ⌥A，同一个 Mac 截图快捷键只能由一个应用注册；手机快捷键不受影响。
 
-手机截图和录屏快捷键都可以在「设置 → 快捷键」修改或恢复默认。
-- 菜单栏图标看不到时，从 Finder 再打开 wxShot ADB 即可进入设置；点右上角「退出 wxShot」或按 ⌘Q。「退出其他应用」可以选择单个 Mac 应用请求正常退出，不强制结束。
+手机截图和录屏可从 Android 菜单、菜单栏手机图标或设置页启动。快捷键可在「设置 → 快捷键」修改。
+- 菜单栏图标看不到时，从 Finder 再打开 wxShot ADB 即可进入设置；点右上角「退出 Beason Capture」或按 ⌘Q。「退出其他应用」可以选择单个 Mac 应用请求正常退出，不强制结束。
+
+[官网](https://beason-capture.xinghushu.chatgpt.site/) · [GitHub Releases](https://github.com/beasonxu/wxShot/releases)
 
 下方为原项目说明。
 

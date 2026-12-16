@@ -1,5 +1,5 @@
 #!/bin/bash
-# 构建 wxShot ADB.app（可选通用二进制 / Developer ID 签名 / DMG / 公证）。
+# 构建 Beason Capture.app（可选通用二进制 / Developer ID 签名 / DMG / 公证）。
 # 用法: scripts/build.sh [--universal] [--sign "Developer ID Application: …"] [--dmg] [--notarize] [--mas]
 # 默认：当前架构、ad-hoc 签名（本机可运行，不能分发）。
 # --mas：构建 Mac App Store 版（沙盒、编译标志 MAS、去掉自更新入口），签名用 "3rd Party Mac Developer Application"，另见 scripts/mas.sh。
@@ -29,7 +29,7 @@ swift build "${BUILD_ARGS[@]}"
 BIN="$(swift build "${BUILD_ARGS[@]}" --show-bin-path)"
 
 OUT="dist"; [ "$MAS" = 1 ] && OUT="dist/mas"
-APP="$OUT/wxShot ADB.app"
+APP="$OUT/Beason Capture.app"
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/$NAME" "$APP/Contents/MacOS/$NAME"
 cp Sources/wxShot/App/Info.plist "$APP/Contents/Info.plist"
@@ -59,8 +59,8 @@ echo "   架构: $(lipo -archs "$APP/Contents/MacOS/$NAME")"
 
 if [ "$DMG" = 1 ]; then
   STAGE="$OUT/.dmg-stage"; rm -rf "$STAGE"; mkdir -p "$STAGE"; cp -R "$APP" "$STAGE/"; ln -s /Applications "$STAGE/Applications"
-  DMG_PATH="$OUT/$NAME.dmg"; rm -f "$DMG_PATH"
-  hdiutil create -volname "$NAME" -srcfolder "$STAGE" -ov -format UDZO "$DMG_PATH" >/dev/null
+  DMG_PATH="$OUT/Beason-Capture.dmg"; rm -f "$DMG_PATH"
+  hdiutil create -volname "Beason Capture" -srcfolder "$STAGE" -ov -format UDZO "$DMG_PATH" >/dev/null
   rm -rf "$STAGE"
   [ "$SIGN" != "-" ] && codesign --force --sign "$SIGN" --timestamp "$DMG_PATH"
   [ "$NOTARIZE" = 1 ] && { echo "▶ 公证并盖章 DMG"; scripts/notarize.sh "$DMG_PATH"; }

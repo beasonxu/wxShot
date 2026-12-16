@@ -129,7 +129,7 @@
 "record" = "錄製";
 "colorPicker" = "取色器";
 "settings" = "設定";
-"quitApp" = "結束 wxShot";
+"quitApp" = "結束 Beason Capture";
 "historyMenu" = "歷史記錄";
 "historyClear" = "清除歷史記錄";
 "historyCleared" = "歷史記錄已清除";
@@ -808,3 +808,8 @@
 "quit_other_failed" = "無法向所選 App 發送結束請求。";
 "quit_other_requested" = "已請求結束，請留意 App 的儲存提示。";
 "quit_other_closed" = "所選 App 已結束。";
+
+"capture_downloads" = "下載";
+"capture_feedback_hint" = "在 Beason Capture 官網取得說明或提交意見。";
+
+"phone_stop_recording" = "停止 Android 錄影";

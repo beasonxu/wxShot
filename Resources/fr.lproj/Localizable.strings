@@ -129,7 +129,7 @@
 "record" = "Enregistrer";
 "colorPicker" = "Pipette";
 "settings" = "Réglages";
-"quitApp" = "Quitter wxShot";
+"quitApp" = "Quitter Beason Capture";
 "historyMenu" = "Historique";
 "historyClear" = "Effacer l'historique";
 "historyCleared" = "Historique effacé";
@@ -808,3 +808,8 @@
 "quit_other_failed" = "Impossible de demander la fermeture.";
 "quit_other_requested" = "Fermeture demandée. Vérifiez si l’app demande d’enregistrer.";
 "quit_other_closed" = "L’app sélectionnée a quitté.";
+
+"capture_downloads" = "Téléchargements";
+"capture_feedback_hint" = "Le site de Beason Capture propose de l’aide et un contact.";
+
+"phone_stop_recording" = "Arrêter l’enregistrement Android";

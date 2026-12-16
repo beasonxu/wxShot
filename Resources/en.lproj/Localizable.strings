@@ -129,7 +129,7 @@
 "record" = "Record";
 "colorPicker" = "Color Picker";
 "settings" = "Settings";
-"quitApp" = "Quit wxShot";
+"quitApp" = "Quit Beason Capture";
 "historyMenu" = "History";
 "historyClear" = "Clear History";
 "historyCleared" = "History cleared";
@@ -808,3 +808,8 @@
 "quit_other_failed" = "The selected app could not be asked to quit.";
 "quit_other_requested" = "Quit requested. Check the app for a save prompt.";
 "quit_other_closed" = "Selected app quit.";
+
+"capture_downloads" = "Downloads";
+"capture_feedback_hint" = "Opens the Beason Capture website for help and feedback.";
+
+"phone_stop_recording" = "Stop Android Recording";

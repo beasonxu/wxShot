@@ -170,6 +170,28 @@ final class ADBClientTests: XCTestCase {
         XCTAssertFalse(eligible("/System/Library/CoreServices/Service.app", "com.apple.service", .accessory))
     }
 
+    @MainActor
+    func testSettingsExposeAndroidScreenshotAndRecordingActions() throws {
+        _ = NSApplication.shared
+        let settings = SettingsWindowController.shared
+        let root = try XCTUnwrap(settings.window?.contentView)
+        let scroll = try XCTUnwrap(root.subviews.compactMap { $0 as? NSScrollView }.first)
+        let document = try XCTUnwrap(scroll.documentView)
+        func allButtons(_ view: NSView) -> [NSButton] {
+            (view as? NSButton).map { [$0] } ?? view.subviews.flatMap(allButtons)
+        }
+        let buttons = allButtons(document)
+        let screenshot = try XCTUnwrap(buttons.first { $0.identifier?.rawValue == "settings.android.screenshot" })
+        let recording = try XCTUnwrap(buttons.first { $0.identifier?.rawValue == "settings.android.recording" })
+        settings.refreshAndroidActions(screenshotEnabled: false, recordingEnabled: true, recordingTitle: "Stop")
+        XCTAssertFalse(screenshot.isEnabled)
+        XCTAssertTrue(recording.isEnabled)
+        XCTAssertEqual(recording.title, "Stop")
+        settings.refreshAndroidActions(screenshotEnabled: true, recordingEnabled: true, recordingTitle: nil)
+        XCTAssertEqual(screenshot.title, PhoneShortcut.screenshot.title)
+        XCTAssertEqual(recording.title, PhoneShortcut.recording.title)
+    }
+
     func testAndroidEmulatorScreenshotAndRecording() async throws {
         guard let serial = ProcessInfo.processInfo.environment["WXSHOT_ADB_TEST_DEVICE"],
               serial.hasPrefix("emulator-") else { throw XCTSkip("Opt in with an emulator serial") }

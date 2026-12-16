@@ -129,7 +129,7 @@
 "record" = "录制";
 "colorPicker" = "取色器";
 "settings" = "设置";
-"quitApp" = "退出 wxShot";
+"quitApp" = "退出 Beason Capture";
 "historyMenu" = "历史";
 "historyClear" = "清除历史";
 "historyCleared" = "历史已清除";
@@ -808,3 +808,8 @@
 "quit_other_failed" = "无法向所选应用发送退出请求。";
 "quit_other_requested" = "已请求退出，请留意应用是否提示保存。";
 "quit_other_closed" = "所选应用已退出。";
+
+"capture_downloads" = "下载";
+"capture_feedback_hint" = "在 Beason Capture 官网获取帮助或提交反馈。";
+
+"phone_stop_recording" = "停止 Android 录屏";
